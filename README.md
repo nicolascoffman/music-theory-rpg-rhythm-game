@@ -2,6 +2,8 @@
 
 An 8-bit co-op rhythm game for chord theory. Each player in a party plays the root, third or fifth of every chord on the beat to defeat a boss whose heads are the chords of the progression.
 
+**Play it here:** <https://nicolascoffman.github.io/music-theory-rpg-rhythm-game/> (static build served from `public/` by GitHub Pages).
+
 ## What's in this folder
 
 | Path | What it is |
