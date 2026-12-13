@@ -1,0 +1,254 @@
+[
+  {
+    "floor": 1,
+    "boss": "The Four-Chord Hydra",
+    "questions": [
+      {
+        "q": "Which notes make a C major chord?",
+        "a": [
+          "C – E – G",
+          "C – Eb – G",
+          "C – F – A",
+          "C – E – A"
+        ],
+        "x": "A major triad is root, major third and fifth: C, E and G."
+      },
+      {
+        "q": "In C major, the vi chord is…",
+        "a": [
+          "A minor",
+          "A major",
+          "F major",
+          "G minor"
+        ],
+        "x": "The 6th note of C major is A. Built from the scale, A–C–E is a minor chord."
+      },
+      {
+        "q": "What makes a chord minor instead of major?",
+        "a": [
+          "Its third is a half step lower",
+          "Its root is lower",
+          "Its fifth is higher",
+          "It has four notes"
+        ],
+        "x": "Only the third changes: E in C major, Eb in C minor."
+      }
+    ]
+  },
+  {
+    "floor": 2,
+    "boss": "The Doo-wop Wraith",
+    "questions": [
+      {
+        "q": "In C major, which chord is IV?",
+        "a": [
+          "F major",
+          "G major",
+          "D minor",
+          "E minor"
+        ],
+        "x": "Count up four notes from C: C, D, E, F. IV is F major."
+      },
+      {
+        "q": "The notes of A minor are…",
+        "a": [
+          "A – C – E",
+          "A – C# – E",
+          "A – D – E",
+          "A – C – F"
+        ],
+        "x": "A minor uses C natural as its third. C# would make A major."
+      },
+      {
+        "q": "I–vi–IV–V is famous from doo-wop songs of which decade?",
+        "a": [
+          "The 1950s",
+          "The 1920s",
+          "The 1980s",
+          "The 2010s"
+        ],
+        "x": "Doo-wop groups of the 1950s used it so often it is called the \"doo-wop progression.\""
+      }
+    ]
+  },
+  {
+    "floor": 3,
+    "boss": "The Twelve-Bar Golem",
+    "questions": [
+      {
+        "q": "How many bars long is a standard blues chorus?",
+        "a": [
+          "12",
+          "8",
+          "16",
+          "4"
+        ],
+        "x": "That is why it is called the twelve-bar blues."
+      },
+      {
+        "q": "In a 12-bar blues in C, which chord arrives in bar 5?",
+        "a": [
+          "F (IV)",
+          "G (V)",
+          "C (I)",
+          "A minor (vi)"
+        ],
+        "x": "Bars 1 to 4 stay on I, then bar 5 moves to IV."
+      },
+      {
+        "q": "In a 12-bar blues in C, which chord arrives in bar 9?",
+        "a": [
+          "G (V)",
+          "F (IV)",
+          "C (I)",
+          "D minor (ii)"
+        ],
+        "x": "Bar 9 is the V chord, the most tense moment before coming home."
+      }
+    ]
+  },
+  {
+    "floor": 4,
+    "boss": "The Canon Golem",
+    "questions": [
+      {
+        "q": "In C major, E minor is which Roman numeral?",
+        "a": [
+          "iii",
+          "ii",
+          "vi",
+          "V"
+        ],
+        "x": "E is the 3rd note of C major, and the chord is minor, so lowercase iii."
+      },
+      {
+        "q": "The notes of E minor are…",
+        "a": [
+          "E – G – B",
+          "E – G# – B",
+          "E – A – B",
+          "E – G – C"
+        ],
+        "x": "G natural is the minor third above E. G# would make E major."
+      },
+      {
+        "q": "A bass line that repeats over and over, like in Pachelbel's Canon, is called a…",
+        "a": [
+          "ground bass",
+          "cadence",
+          "modulation",
+          "syncopation"
+        ],
+        "x": "A ground bass is a repeating bass pattern that the music is built on."
+      }
+    ]
+  },
+  {
+    "floor": 5,
+    "boss": "The Minor Mothkin",
+    "questions": [
+      {
+        "q": "Why is the V chord in A minor E major, not E minor?",
+        "a": [
+          "The 7th note is raised to G# so it pulls up to A",
+          "Composers just like happy chords",
+          "E minor does not exist",
+          "The bass plays it"
+        ],
+        "x": "Raising G to G# makes a leading tone a half step below A, which pulls the music home."
+      },
+      {
+        "q": "The notes of E major are…",
+        "a": [
+          "E – G# – B",
+          "E – G – B",
+          "E – A – B",
+          "E – G# – C"
+        ],
+        "x": "E major has a major third, G#."
+      },
+      {
+        "q": "A minor scale with a raised 7th note is called…",
+        "a": [
+          "harmonic minor",
+          "natural minor",
+          "major",
+          "pentatonic"
+        ],
+        "x": "Harmonic minor raises the 7th to make a strong V chord."
+      }
+    ]
+  },
+  {
+    "floor": 6,
+    "boss": "The Andalusian Naga",
+    "questions": [
+      {
+        "q": "The Andalusian cadence is named after a region of which country?",
+        "a": [
+          "Spain",
+          "Ecuador",
+          "Italy",
+          "Brazil"
+        ],
+        "x": "Andalusia is in southern Spain, where this pattern is heard in flamenco."
+      },
+      {
+        "q": "In Am – G – F – E, what does the bass line do?",
+        "a": [
+          "Steps down: A, G, F, E",
+          "Leaps up by fifths",
+          "Stays on A",
+          "Steps up: A, B, C, D"
+        ],
+        "x": "Each chord root is one step lower than the last."
+      },
+      {
+        "q": "In A minor, G major is which Roman numeral?",
+        "a": [
+          "VII",
+          "V",
+          "iv",
+          "III"
+        ],
+        "x": "G is the 7th note of A natural minor, and the chord is major: VII."
+      }
+    ]
+  },
+  {
+    "floor": 7,
+    "boss": "The Giant Steps Dragon",
+    "questions": [
+      {
+        "q": "Who wrote \"Giant Steps,\" recorded in 1959?",
+        "a": [
+          "John Coltrane",
+          "Miles Davis",
+          "Charlie Parker",
+          "Duke Ellington"
+        ],
+        "x": "Saxophonist John Coltrane wrote it and recorded it in 1959."
+      },
+      {
+        "q": "B, G and Eb are each how far apart?",
+        "a": [
+          "A major third",
+          "A perfect fifth",
+          "A half step",
+          "An octave"
+        ],
+        "x": "B down to G, G down to Eb, Eb down to B: each is a major third."
+      },
+      {
+        "q": "Before jumping to a new key, Giant Steps usually plays that key's…",
+        "a": [
+          "V chord",
+          "IV chord",
+          "vi chord",
+          "iii chord"
+        ],
+        "x": "D before G, Bb before Eb, F# before B: each new key is announced by its V chord."
+      }
+    ]
+  }
+]
