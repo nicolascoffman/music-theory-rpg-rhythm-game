@@ -31,7 +31,7 @@ Settings, calibration and each team's progress are saved separately in each brow
 | `public/leaderboard.html` | A projector page: the team leaderboard from a running server. |
 | `server/server.js`, `sim.js` | Optional sync server and the class simulation. |
 | `test/` | `node --test`: logic, privacy gates, and the server. |
-| `tools/` | `shots.mjs` (screenshots + browser checks), `net-smoke.mjs` (two browsers + server), `cdp.mjs` (tiny Chrome driver). |
+| `tools/` | `shots.mjs` (screenshots + browser checks), `net-smoke.mjs` (two browsers + server), `class-sim.mjs` (8 teams × 3 laptops), `class-browser.mjs` (scripted class in Chrome), `cdp.mjs` (tiny Chrome driver). |
 | `docs/` | Contract, spec, design guide, `shots/` (screenshots and command output), `gallery.html`, a podium data example. |
 | `content/` | The first build's content as JSON. Not read by the game; `public/content.js` is the source now. |
 | `REPORT.md` | What was built, what was measured, what is still unproven. |
@@ -47,7 +47,11 @@ npm start            # http://localhost:8080  (leaderboard page: /leaderboard.ht
 npm run sim          # second terminal: a fake class of 2 teams and a projector
 npm run shots        # screenshots + browser checks (needs Chrome and a static server; see tools/shots.mjs)
 npm run net-smoke    # a teacher browser and a team browser against the real server
+npm run class-sim    # 1 projector + 8 teams x 3 laptops (25 WebSocket clients) against a real server, with a mid-run drop and late joiners
+npm run class-browser  # a scripted teacher, team and projector in real Chrome; writes docs/shots/class-*
 ```
+
+**Running a class:** see `docs/CLASS-READY.md` (commands, team labels, a 40–50 minute block, what the teacher sees when something fails, and what is still unverified on real Wi-Fi and laptops).
 
 ## The optional class server
 

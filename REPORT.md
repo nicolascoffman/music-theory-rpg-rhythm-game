@@ -1,5 +1,7 @@
 # Chord Crew rebuild: report
 
+> **Class-readiness slice (branch `feat/class-ready`): see the section at the end.** The rest of this file is the rebuild report, unchanged.
+
 Branch `feat/snes-map-grade`, worktree `.worktrees/rebuild`, cut from `main` at `cdff1bd`. Contract: `docs/2026-12-13-REBUILD.md` (in the main checkout). Nothing was pushed, deployed or changed outside this worktree; the live Pages build is untouched.
 
 ## What was built
@@ -106,3 +108,75 @@ A proposal, never a grade. There is no total and no final level; nothing is writ
 8. **Floor order kept:** a floor opens when the one before has any tier cleared (the first build's rule). Giant Steps needs 1–6 cleared, the encore needs 7 or unlock.
 9. **Seats are anonymous slots 1–3.** A seat is a position on a team, not a person; it is not sent to the server and not logged.
 10. **Not done:** the optional link to `score/web/playalong.html`. Its hosted address is not known and I did not invent one. `content/*.json` still holds the first build's export; the game reads `public/content.js`, and nothing checks the two agree. Progress from the first build moves to Solo only.
+
+---
+
+# Class-readiness slice: Floor 1, 8 teams × 3, one teacher
+
+Branch `feat/class-ready`, worktree `.worktrees/class-ready`, cut from `feat/snes-map-grade` at `3960969`. Nothing was pushed, deployed or restarted; podium's worktree was only run, never edited (`git status` there: 0 changes). **This is a localhost simulation and a scripted browser test. It is not a real class: no real Wi-Fi, no real laptops, no audio listened to, no student.**
+
+## What changed
+
+| Commit | What |
+| --- | --- |
+| `1e8606d` | `server/server.js` + `test/class.test.js`: four server fixes the 8-team test found (below), and a `LOGS_DIR` override so tests never touch a teacher's board |
+| `224238f` | `tools/class-sim.mjs`: 1 projector + 8 teams × 3 laptops against a real server; `docs/shots/class-sim-output.txt` (three runs), `sim-output.txt` refreshed |
+| `08a4381` | `tools/class-browser.mjs`: teacher, team page and projector in real Chrome; `docs/shots/class-*.png`, `class-user-test.txt`; `npm run class-sim` / `class-browser` |
+| *(this commit)* | `docs/CLASS-READY.md` (runbook), this section, README pointers |
+
+## The 8-team numbers (`docs/shots/class-sim-output.txt`, seed 1; seeds 2 and 3 also green)
+
+25 WebSocket clients (1 viewer + 24 laptops) using the real `public/net.js`; 8 distinct labels, each with root, third and fifth. One shared `start` (identical time on all 25). Floor 1 Novice, 16 judged chords, window 150 ms. Every cell below was compared, chord by chord, with the sim's own expectation computed from the exact errors it sent; all 8 teams matched.
+
+| Team | Spread (ms, ±) | Made | Half | Miss (server saw only a wrong note) | Unreported (nobody sent anything) | Harmony | Crit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Team 1 | 4 | 16 | 0 | 0 | 0 | 16 | 16 |
+| Team 2 | 8 | 16 | 0 | 0 | 0 | 16 | 16 |
+| Team 3 | 14 | 16 | 0 | 0 | 0 | 16 | 16 |
+| Team 4 (fifth drops at chord 3) | 20 | 3 | 13 | 0 | 0 | 1 | 3 |
+| Team 5 | 30 | 14 | 2 | 0 | 0 | 5 | 14 |
+| Team 6 | 45 | 14 | 1 | 0 | 1 | 2 | 14 |
+| Team 7 | 70 | 10 | 6 | 0 | 0 | 2 | 10 |
+| Team 8 (wrong notes) | 120 | 8 | 7 | 1 | 0 | 0 | 1 |
+| **All 128 chords** | | **97** | **29** | **1** | **1** | **58** | |
+
+- **Boss:** one health bar, 800 HP at load (announced to all 25), HP only falls, all 24 live clients end on the same HP; final **0 / 800, defeated** (last hit Team 5). Final HP equals 800 minus the damage the sim computed itself (about 1,470 on offer). Alive at the drop with 495 HP; it fell on for 2.5 s more.
+- **Leaderboard:** `/api/leaderboard` has **8 rows**, Team 1 … Team 8 (scores 100, 100, 99, 98, 97, 93, 91, 71), no Solo row, exactly the team-row fields, no name / email / student; three bad posts (an extra `name` field, an e-mail as a label, another team's label) were refused. With a throwaway podium (`PODIUM_URL`, run 3) podium's own `/api/leaderboard` held the same 8 teams.
+- **Drop:** Team 4's fifth closed its socket at chord 3. The other seven teams lost nothing; Team 4's remaining 13 chords are all **half** (the missing part is a miss), 0 made, no Harmony; the boss did not freeze.
+- **Late join:** a returning fifth for Team 4 and a root laptop for a ninth team connected mid-run. Run 1 was unaffected (they got no start for it). **Run 2:** both got the load and the start, the boss was **900 HP**, all nine teams made all 6 chords, Team 4 with its returned fifth (Harmony), Team 9 alone (made, no Harmony).
+- Privacy: nothing any of the 27 clients received contains a per-part `err`, a name or an e-mail; chord messages carry booleans only.
+- Seeds 1, 2 and 3: 28 / 28, 28 / 28, 29 / 29 checks (seed 3 adds the podium bridge). `node server/sim.js` (two parties) still runs: boss 200 HP, defeated.
+
+## Browser user test (`docs/shots/class-user-test.txt`): 34 of 34
+
+Three real Chrome pages and a real server. Teacher: Teams → eight labels (Team 1 … Team 8) → three look-alike names / an e-mail / an ID refused → select Team 1 → local board says "this browser only" → map → Floor 1 card → Novice → Start → result "Score 100" → Teams shows one local row. Then the teacher connects as the projector laptop; seven teams join as headless clients (their rows only) and **Team 3 is a real page**: it showed the server clock (rtt 0 ms), jumped to Floor 1 Novice on the teacher's Load, started on the shared Start, finished with a score, and the board then had **8 rows** on the teacher's Teams screen, on the team's own Teams screen, on `/leaderboard`, and on podium's own `/leaderboard`, with no names. Then: Team 3 dropped (it left "In the room"), a poor clock reading was **injected** (not measured) to see the warning, and the server was stopped ("Disconnected. Local play is unaffected.", local play still starts, the projector page says no server was found). No console errors in any page. The run is a shortened Floor 1 (1 loop, 200 bpm) so it takes seconds.
+
+Screenshots at 1440×900 and 390×844 (emulated, not a phone): `docs/shots/class-teacher-teams-*`, `class-teacher-map-*`, `class-teacher-board-local-*`, `class-teacher-board-class-*`, `class-teacher-clock-poor-*`, `class-team-teams-*`, `class-projector-board-*`, `class-podium-board-*`; at 1440×900 only: `class-teacher-label-refused`, `class-teacher-result`, `class-team-floor`, `class-team-result`, `class-projector-no-server`.
+
+## Failures found and fixed
+
+1. **A dropped part still made the chord.** The server sized each chord from whoever was connected when it first opened. Team 4's chords after its fifth left were *made* (8 made, 6 Harmony instead of 3 and 1), not half. Fix: the roster is frozen at load and again at start. Red on the old server (`class-sim`: Team 4 made 8; `test/class.test.js`), green after.
+2. **A repeat start ignored every chord.** Pressing Start together again without a new Load re-used last run's resolved chords: one chord message across two runs on the old server, two on the new. Fix: start re-arms chords, roster and boss (fresh fight).
+3. **Last laptop to post owned the board row.** Three laptops post their own best for one team; the old server kept whichever came last (Team 4 showed 95 when its best laptop scored 98). Fix: keep the highest score.
+4. **A Whole-mode laptop added 100 boss HP and a ghost chord.** It is now not a team in the roster.
+5. **Mine:** `node --test` was running `tools/class-user-test.mjs` (Node's default glob matches `*-test.mjs`) and so launching three Chromes; renamed to `class-browser.mjs`. Also a stale-client boss check, and personal-looking test strings (now generic placeholders).
+
+Verification: `node --test` → 46 tests, 46 pass (was 42; +4 in `test/class.test.js`, plus a harness file counted once). `node tools/shots.mjs` 26 of 26; `node tools/net-smoke.mjs` 13 of 13 (both re-run on the changed server; their screenshots were restored, only `net-smoke-output.txt` and `sim-output.txt` text changed).
+
+## Found, not fixed (all in `docs/CLASS-READY.md`)
+
+- The shared boss is a text line on the teacher's Teams screen; there is no projector boss scene.
+- Eight tight teams defeat the 800 HP boss about halfway through a 16-chord run (damage bonuses stack): a balance choice for you.
+- A chord nobody played leaves no row in the CSV log. No auto-reconnect after a drop. The part is fixed at Connect. A laptop joining between Load and Start is counted but may be on the wrong floor. Web MIDI does not work over a plain-HTTP LAN address. The game's "Could not reach that server." message is never triggered.
+- Podium's board has its own file; the week-long reset must clear both. There is no clear button: a one-line command is in the runbook (tested, 2 rows → 0).
+
+## Still unproven
+
+School Wi-Fi (rtt, jitter, client isolation, firewalls) with 25 devices; 24 real laptops (frame rate, battery); projector and room audio, drums, calibration; Safari, Firefox, MIDI, touch; and whether students can do the join steps in five minutes. The sim replays a scripted plan through the real network client, so it proves the **server logic and 25 sockets**, not that the game on 24 laptops judges and sends what the plan assumes. A full team of three real browsers was not run (one real team page, seven headless). `run.sh` for podium and the live podium service on port 8743 were not run or checked. The Adept repeat and the 40–50 minute plan are untested.
+
+## Shortest teacher run command
+
+```
+cd ~/Projects/music-theory-rpg-rhythm-game && npm start        # PORT=8090 npm start if 8080 is taken (it was, on this machine)
+```
+Students open `http://<teacher-ip>:8080/?team=Team%203`, teacher opens `http://localhost:8080/` and `/leaderboard`. Everything else is in `docs/CLASS-READY.md`.
