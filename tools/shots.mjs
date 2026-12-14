@@ -1,12 +1,18 @@
 // Screenshots and a browser smoke test, driven by headless Chrome (tools/cdp.mjs).
-//   node server/server.js &   (or any static server on public/)   then   node tools/shots.mjs [baseUrl]
+//   node tools/shots.mjs [baseUrl]      with no argument it starts server/server.js on a free port and uses that
 // Seeds three de-identified teams, then captures map, one floor, Garota, Teams and the grade card at 1440x900 and 390x844
 // into docs/shots/, and checks the door gate, travel, the leaderboard and privacy in the real page.
 import fs from 'node:fs';
+import { spawn } from 'node:child_process';
 import { launch } from './cdp.mjs';
 import '../test/load.js';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:8731/public/index.html', OUT = new URL('../docs/shots/', import.meta.url).pathname;
+let srv = null, BASE = process.argv[2];
+if (!BASE) {
+  srv = spawn(process.execPath, ['server/server.js'], { env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  BASE = `http://127.0.0.1:${await new Promise((ok, bad) => { srv.stdout.on('data', d => { const m = /localhost:(\d+)/.exec(String(d)); if (m) ok(m[1]); }); setTimeout(() => bad(new Error('no server')), 8000); })}/`;
+}
+const OUT = new URL('../docs/shots/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
 const { teams: TM, assessment: AS, worldmap: WM } = globalThis.CC;
 const results = []; const check = (name, ok, extra = '') => { results.push({ name, ok: !!ok, extra }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`); };
@@ -114,7 +120,7 @@ try {
   check('privacy: no email, name or ID field anywhere in localStorage', !/@|"name"|"email"|"student"|"seat"|"errs"/.test(store));
   check('privacy: the page URL holds no team data', !/team|chord/i.test(new URL(await page.eval('location.href')).search));
   check('page: no uncaught errors or console errors', page.errors.length === 0, page.errors.join(' | '));
-} finally { await page.close(); }
+} finally { await page.close(); if (srv) srv.kill(); }
 const failed = results.filter(r => !r.ok);
 fs.writeFileSync(new URL('../docs/shots/smoke-output.txt', import.meta.url), results.map(r => `${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.extra ? '  ' + r.extra : ''}`).join('\n') + `\n\n${results.length - failed.length} of ${results.length} browser checks passed\n`);
 console.log(`\n${results.length - failed.length} of ${results.length} browser checks passed`);

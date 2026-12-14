@@ -1,49 +1,68 @@
 # Chord Crew
 
-An 8-bit co-op rhythm game for chord theory. Each player in a party plays the root, third or fifth of every chord on the beat to defeat a boss whose heads are the chords of the progression.
+A 16-bit co-op rhythm game for chord theory. A team plays the root, third or fifth of every chord on the beat to defeat a boss whose heads are the chords of the progression. Walk the circle of fifths, open each key's door with its dominant chord, and climb from a C major cave to a Giant Steps portal, then the Garota de Ipanema encore.
 
-**Play it here:** <https://nicolascoffman.github.io/music-theory-rpg-rhythm-game/> (static build served from `public/` by GitHub Pages).
+**Play it here:** <https://nicolascoffman.github.io/music-theory-rpg-rhythm-game/> (the static build of `public/`, served by GitHub Pages; this branch is not deployed).
+
+## Play it now (no install)
+
+Open `public/index.html` in Chrome or Edge. No server, no build step.
+
+1. **Map.** Tap a node. The party walks there in about two seconds. A new key's door is shut: play its dominant chord (D to enter G, E to enter A minor) on the computer keys, a MIDI keyboard or the on-screen keys.
+2. **Floor card.** Pick a floor, then a tier (Novice, Adept, Master). Floors open in order; Giant Steps opens after Floors 1–6 and the Garota encore after Floor 7. A teacher can unlock everything.
+3. **Fight.** Computer keys `A W S E D F T G Y H U J K` play C up to the next C. The big words are the chord sounding now and the next one.
+4. **Teams.** A team is a label (`Team 1`, `Red`). No names, emails or IDs are ever asked for or stored.
+
+Settings, calibration and each team's progress are saved separately in each browser.
 
 ## What's in this folder
 
 | Path | What it is |
 | --- | --- |
-| `public/index.html` | The complete single-player game (reference build). Opens straight from disk; no server needed. |
-| `public/net.js` | Network client: clock sync, shared start, hit reports. Follows the protocol in the spec. Not yet wired into the game. |
-| `server/server.js` | Reference sync server: serves `public/`, combines hits into party chords, Harmony bonus and a shared boss, writes CSV logs to `logs/`. |
-| `server/sim.js` | Simulates a projector plus two parties of three laptops, to test the server without students. |
-| `content/floors.json` | Floors, tiers, story lines and quiz questions as plain data. |
-| `content/quiz.json` | The 21 riddle-door questions on their own, by floor. |
-| `docs/development-spec.md` | The development spec: architecture, protocol, rules, projector view, MYP alignment, test plan, build order. |
-| `docs/design-guide.md` | The original design guide: roles, mechanics, bosses, history walkthrough. |
+| `public/index.html`, `style.css` | The page and the 16-bit look. |
+| `public/theory.js` | Chord spelling (triads, 7ths, ♭5), Roman numerals, ii–V tagging. Pure. |
+| `public/content.js` | Floors, tiers, riddles, bestiary, reflection options, the Garota form. Plain data. |
+| `public/worldmap.js` | The circle-of-fifths rules: unlock, travel, door gate, recommended next floor. Pure. |
+| `public/assessment.js` | Attempt score, best and latest, and the provisional A–D proposal. Pure. |
+| `public/teams.js` | Team labels, part rotation, storage, the podium row, the ranking formula. Pure. |
+| `public/art.js`, `stages.js`, `scene.js` | The pixel engine (62-colour palette), nine stages, and the battle scene. No image files. |
+| `public/game.js`, `ui.js` | The fight (judging, audio, highway) and the screens around it (map, door, Teams). |
+| `public/net.js` | Server-clock client: ping/pong sync, shared start, hit and result messages. |
+| `public/leaderboard.html` | A projector page: the team leaderboard from a running server. |
+| `server/server.js`, `sim.js` | Optional sync server and the class simulation. |
+| `test/` | `node --test`: logic, privacy gates, and the server. |
+| `tools/` | `shots.mjs` (screenshots + browser checks), `net-smoke.mjs` (two browsers + server), `cdp.mjs` (tiny Chrome driver). |
+| `docs/` | Contract, spec, design guide, `shots/` (screenshots and command output), `gallery.html`, a podium data example. |
+| `content/` | The first build's content as JSON. Not read by the game; `public/content.js` is the source now. |
+| `REPORT.md` | What was built, what was measured, what is still unproven. |
 
-## Play it now (no install)
-
-Open `public/index.html` in Chrome or Edge. Pick a part, then a floor and tier on the dungeon map, and press Start (or Space). Computer keys `A W S E D F T G Y H U J K` play C up to the next C. MIDI keyboards work through **Connect MIDI**.
-
-Settings, calibration and dungeon progress are saved separately in each browser.
-
-## Run the server and the simulation
+## Tests and checks
 
 Needs Node 22 or newer.
 
 ```sh
 npm install
-npm start          # http://localhost:8080
-npm run sim        # in a second terminal: fake class of 2 parties + projector
+npm test             # node --test: logic, door gate, grading, privacy gates, server
+npm start            # http://localhost:8080  (leaderboard page: /leaderboard.html)
+npm run sim          # second terminal: a fake class of 2 teams and a projector
+npm run shots        # screenshots + browser checks (needs Chrome and a static server; see tools/shots.mjs)
+npm run net-smoke    # a teacher browser and a team browser against the real server
 ```
 
-The simulation should report Party A (tight timing) making all 16 chords with Harmony and defeating a 200 HP boss, and Party B (loose timing, some misses) making far fewer. A CSV log appears in `logs/`.
+## The optional class server
 
-Students on the same network open `http://<your-laptop-ip>:8080`. Allow Node through your firewall.
+Each laptop still judges its own notes. The server only combines results and shares a start time on **its own clock**. That is a "server clock", not Ableton Link, and the game says so. RTT, offset and jitter are shown with a warning when the clock is poor. The school Wi-Fi clock is unproven: measure it with the room before relying on a shared start.
 
-## Known limits of this package
+- Teams join with a label and a part. Client names are ignored.
+- Per-part timing is used in memory to find Harmony (parts within 30 ms), then dropped: it is not logged and not sent back out.
+- Only a teacher laptop (the "viewer") can load a floor or start everyone.
+- Results post to `/api/leaderboard` as team rows; anything that is not exactly the team-row shape is refused (`docs/podium-leaderboard.example.json`).
+- Web MIDI needs a secure context: `localhost` counts, `http://192.168.x.x` does not. Computer keys and on-screen keys always work.
 
-- **The game doesn't talk to the server yet.** Wiring `net.js` into `index.html` is step 3 of the build order in the spec: replace the local start with `start` messages, call `net.hit()` wherever the game judges a note, and drive the boss from `boss` messages.
-- **Web MIDI needs a secure context.** `localhost` counts as secure, but `http://192.168.x.x` does not, so student laptops connecting over the network won't get MIDI unless you serve over HTTPS (for example with a locally trusted certificate). Computer keys and on-screen keys always work.
-- **Party chords resolve on a timer.** The server waits 400 ms after a chord's first report (`RESOLVE_MS`) for the other parts, instead of using chord times from the chart. That's good enough for testing; the spec describes the chart-based rule.
-- **The projector view (`#projector`) isn't built yet.** The spec has its layout.
+## Grades are proposals
+
+The Teams screen proposes a level (0–8) for each MYP criterion from gameplay evidence, with its reasons, evidence count and confidence, or says "not enough evidence". The teacher accepts or overrides each one. There is no total and no final grade, and nothing is written to Toddle or any gradebook. See `REPORT.md` for the formula and its limits.
 
 ## Credits
 
-Pixel art, chiptune audio and code are original. Chord progressions are used as musical patterns only; no recordings or melodies are included.
+Pixel art, chiptune audio and code are original. Chord progressions are used as musical patterns only: no recordings, melodies or lyrics are included.

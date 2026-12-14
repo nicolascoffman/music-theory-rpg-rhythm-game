@@ -217,7 +217,8 @@ function renderBoard() {
   const N = G.NET, server = !!(N.on && N.board), rows = server ? N.board : TM.rowsOf(db), rk = TM.rankRows(rows);
   $('lbnote').textContent = server ? 'Class board from the server: every team that has posted a result.' : 'Local board: this browser only. Teams on other laptops appear here only when a class server is connected.';
   $('lb').innerHTML = rk.length ? `<tr><th>#</th><th>Team</th><th>Points</th><th>Best score</th><th>Harmony</th><th>Floors</th><th>Gain</th><th>Runs</th><th>Proposed levels</th><th>Last run</th></tr>` + rk.map(r => `<tr class="${r.rank === 1 ? 'top1' : ''}"><td>${r.rank}</td><td class="team">${esc(r.team)}</td><td><b>${r.points}</b></td><td>${r.best.score} <span class="dim">F${r.best.floor} ${esc(r.best.tier)}</span></td><td>${r.H == null ? '<span class="dim">not measured</span>' : Math.round(r.H) + '%'}</td><td>${r.cleared} of ${FLOORS.length}</td><td>${r.I == null ? '–' : '+' + Math.round(r.I * .3)}</td><td>${r.attempts}</td><td>${'ABCD'.split('').map(k => `<span class="pill" title="Criterion ${k}, proposed level">${k}${r.grade[k] == null ? '–' : r.grade[k]}</span>`).join(' ')}</td><td>${esc(new Date(r.updated).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))}</td></tr>`).join('') : '<tr><td class="dim">No team has played yet. Add a team above, choose it at the top, and play a floor.</td></tr>';
-  $('lbf').textContent = TM.FORMULA;
+  const mi = rk.filter(r => r.I != null && r.I > 0).sort((a, b) => b.I - a.I)[0];
+  $('lbf').textContent = (mi ? `Most improved: ${mi.team} (+${Math.round(mi.I * .3)} points from first attempt to best). ` : '') + TM.FORMULA;
 }
 
 // grade proposals
