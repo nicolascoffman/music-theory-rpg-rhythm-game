@@ -373,6 +373,12 @@ function label(e) {
 // The big words: what chord is sounding and what is next. They are the largest text on the screen.
 const bigText = e => !e ? '–' : e.listen ? e.c.sym : S.disp === 'ear' ? '?' : S.disp === 'roman' ? e.c.rom : e.c.sym;
 function fit(el, text, max) { if (el.dataset.t === text) return; el.dataset.t = text; el.textContent = text; const avail = el.parentElement.clientWidth - 2; el.style.fontSize = Math.max(16, Math.min(max, Math.floor(avail / Math.max(1, text.length)))) + 'px'; }
+// The staff panel (notation.js): the chord in focus and the next one. Hidden where the tier hides the chord.
+function staffNow(cur, ev, i0) {
+  if (!CC.notation || !ev.length) return;
+  const i = cur ? i0 : 0, f = ev[i], win = ev.slice(i, i + 2), hide = S.disp === 'ear' && !f.listen, rom = S.disp === 'roman' && !f.listen;
+  CC.notation.show({ chords: win.map(e => e.c), mode: cur ? (cur.listen ? 'listen' : 'now') : G.on ? 'next' : 'idle', hidden: hide, labels: rom ? win.map(e => e.c.rom) : null, role: S.role });
+}
 function hud(cur, next, after) {
   const r = S.role;
   if (!cur) { $('nowl').textContent = G.on ? 'First chord' : 'Press Start'; fit($('nowc'), bigText(next), 96); $('nowd').textContent = G.on ? 'Count-in. Get ready.' : 'Pick your part above. Space starts and stops.'; fit($('nextc'), bigText(after), 52); return; }
@@ -503,6 +509,7 @@ function frame() {
   else if (!G.on) cx.fillText('PRESS START', hx + 6, 2);
   const cur = G.on ? ev.find(e => now >= e.t && now < e.t + e.dur) || null : null, idle = !G.on ? ev[0] : null, i0 = cur ? ev.indexOf(cur) : -1;
   hud(cur || null, cur ? ev[i0 + 1] || null : ev[0], ev[1]);
+  if (cur || !G.on || now < t0) staffNow(cur, ev, i0);
   highlight(next || (G.on ? null : ev[0]));
   scene.draw(performance.now() / 1000, RM.matches);
   requestAnimationFrame(frame);

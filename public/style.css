@@ -215,3 +215,23 @@ body.nocrt .crt{display:none}
 .pill{display:inline-block;padding:2px 7px;font:9px/1.6 var(--px);background:var(--ink0);box-shadow:0 0 0 2px var(--st3)}
 .pill.good{color:var(--moss3)}.pill.fair{color:var(--gold3)}.pill.poor{color:var(--red3)}
 .warn{color:#ff9a80}
+
+/* battle notation: the treble staff panel (notation.js). White paper so the abcjs ink reads like a printed staff. */
+.notewin{padding:10px 12px}
+.notehd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.notehd h3{margin:0}
+#bstaff{color:#05040f;background:#fff;border:3px solid var(--ink0);box-shadow:0 0 0 3px var(--st4);min-height:104px;padding:2px 0;overflow:hidden}
+#bstaff svg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}
+#bstaff .bs-now{fill:#fff3b0;stroke:#c89a18;stroke-width:1.5}
+#bstaff .abcjs-mm1{opacity:.5}
+#bstaff text.abcjs-chord,#bstaff text.abcjs-annotation{font-family:var(--px),monospace;font-size:13px}
+#bstaff text.abcjs-chord.abcjs-mm0,#bstaff text.abcjs-annotation.abcjs-mm0{font-size:17px;font-weight:700}
+#bstaff .bs-name{font:700 7px var(--px),monospace;paint-order:stroke;stroke:#fff3b0;stroke-width:2.5px;stroke-linejoin:round}
+.notewin[data-mode=hidden] #bstaff{min-height:0;display:none}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.bchip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;background:var(--ink0);box-shadow:0 0 0 2px var(--ink3);font:10px/1.4 var(--px)}
+.bchip i{width:12px;height:12px;background:var(--c);box-shadow:0 0 0 2px var(--ink0)}
+.bchip b{font-weight:400}.bchip small{font:17px/1 var(--vt);color:var(--st4)}
+.bchip.me{box-shadow:0 0 0 2px var(--c)}
+.notewin .note{font-size:18px}
+@media(max-width:640px){.notewin{padding:8px 10px}.bchip{font-size:9px;padding:3px 6px}.notewin .note{font-size:17px}}

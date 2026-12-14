@@ -72,6 +72,12 @@
         <div class="win now" aria-live="polite"><div class="lab" id="nowl">Now</div><div class="nowc" id="nowc">–</div><div class="nowd" id="nowd">Pick your part above. Space starts and stops.</div></div>
         <div class="win"><div class="lab dim" style="font:9px/1 var(--px)">Next</div><div class="nextc" id="nextc">–</div></div>
       </div>
+      <div class="win notewin" id="notewin" style="order:3" data-mode="idle">
+        <div class="notehd"><h3>On the staff</h3><span id="btag" class="pill">First chord</span></div>
+        <div id="bstaff" role="group" aria-label="Treble staff notation of the current chord"></div>
+        <div class="bchips" id="bchips" aria-label="Notes of the current chord"></div>
+        <p class="note" id="bcap" aria-live="polite"></p>
+      </div>
       <div class="win stats" style="order:5">
         <div><small>Chords hit</small><b id="st-made">0 / 0</b></div>
         <div><small>Crits</small><b id="st-tight">0</b></div>
@@ -224,6 +230,7 @@
   </div>
 </div>
 
+<script src="vendor/abcjs.js"></script>
 <script src="theory.js"></script>
 <script src="content.js"></script>
 <script src="worldmap.js"></script>
@@ -232,6 +239,7 @@
 <script src="art.js"></script>
 <script src="stages.js"></script>
 <script src="scene.js"></script>
+<script src="notation.js"></script>
 <script src="game.js"></script>
 <script src="ui.js"></script>
 </body>
