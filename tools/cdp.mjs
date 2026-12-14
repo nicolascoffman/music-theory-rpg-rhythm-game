@@ -5,6 +5,11 @@ import fs from 'node:fs';
 
 const CHROME = process.env.CHROME || ['/usr/sbin/google-chrome-stable', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/sbin/chromium'].find(p => fs.existsSync(p));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const VK = {
+  ArrowUp: { code: 'ArrowUp', vk: 38 }, ArrowDown: { code: 'ArrowDown', vk: 40 },
+  ArrowLeft: { code: 'ArrowLeft', vk: 37 }, ArrowRight: { code: 'ArrowRight', vk: 39 },
+  Tab: { code: 'Tab', vk: 9 }, '1': { code: 'Digit1', vk: 49 }, '2': { code: 'Digit2', vk: 50 }, '3': { code: 'Digit3', vk: 51 },
+};
 
 export async function launch({ port = 9333 } = {}) {
   const dir = fs.mkdtempSync('/tmp/cc-chrome-');
@@ -28,6 +33,9 @@ export async function launch({ port = 9333 } = {}) {
     async eval(expr) { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; },
     async click(sel) { const ok = await page.eval(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true})()`); if (!ok) throw new Error('no element ' + sel); },
     async key(key) { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, text: type === 'keyDown' && key.length === 1 ? key : undefined }); },
+    async keyDown(key) { const code = VK[key]?.code || key, vk = VK[key]?.vk; await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, text: key.length === 1 ? key : undefined }); },
+    async keyUp(key) { const code = VK[key]?.code || key, vk = VK[key]?.vk; await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); },
+    async hold(key, ms) { await page.keyDown(key); await sleep(ms); await page.keyUp(key); },
     async shot(file, { full = false } = {}) { const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full }); fs.writeFileSync(file, Buffer.from(r.data, 'base64')); return file; },
     async waitFor(expr, ms = 30000) { const end = Date.now() + ms; while (Date.now() < end) { if (await page.eval(expr)) return true; await sleep(250); } return false; },
     sleep,

@@ -11,7 +11,8 @@
     "shots": "node tools/shots.mjs",
     "net-smoke": "node tools/net-smoke.mjs",
     "class-sim": "node tools/class-sim.mjs",
-    "class-browser": "node tools/class-browser.mjs"
+    "class-browser": "node tools/class-browser.mjs",
+    "intro-check": "node tools/intro-check.mjs"
   },
   "engines": { "node": ">=22" },
   "dependencies": { "ws": "^8.18.0" }

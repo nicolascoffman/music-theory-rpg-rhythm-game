@@ -1,0 +1,31 @@
+server http://127.0.0.1:39625/  viewports 1440x900 and 390x844  chrome headless
+PASS  index: top nav has a Prologue link to intro.html  href=intro.html
+PASS  intro: page and staff render without waiting
+PASS  intro: starts as Bram (root) and not united  active=root
+PASS  intro: treble staff SVG and chord symbol C visible before uniting
+PASS  intro: notes are C4 root, E4 third, G4 fifth at concert pitches  C4:root:Bram:261.63, E4:third:Tia:329.63, G4:fifth:Quinn:392
+PASS  intro: legend labels root, third, fifth
+PASS  intro: three note stones C, E, G on chips
+PASS  switch: key 2 selects Tia (third)
+PASS  switch: Tab cycles to Quinn (fifth)
+PASS  switch: key 1 selects Bram (root)
+PASS  move: ArrowUp walks Bram up and he faces up  y 100 -> 65
+PASS  collision: wall stops the hero inside the room  y=65
+PASS  stone: Bram stands on C, onStone true  y=192
+PASS  status: C is placed and the prompt moves on  C ✓ · Walk Tia (third) to E, Quinn (fifth) to G. Switch heroes with 1 / 2 / 3 or Tab.
+PASS  stone: Tia (third) on E  y=193
+PASS  stone: Quinn (fifth) on G  y=192
+PASS  unite: all three stones trigger the united state
+PASS  audio: C major chord played (C4, E4, G4), audio context running  plays=1 audio=running
+PASS  unite: "The party unites!" banner visible
+PASS  unite: staff stays visible and is highlighted
+PASS  unite: all three stone chips are done
+PASS  unite: status text names C major and C4/E4/G4  The party unites! C major — C4 (root) · E4 (third) · G4 (fifth).
+PASS  audio: replay button enabled and replays the chord
+PASS  reset: room returns home, not united
+PASS  touch: holding the on-screen down button walks the active hero  y 100 -> 135
+PASS  touch: tapping Tia switches the active hero
+PASS  layout: touch controls fit a 390 px viewport
+PASS  console: no page errors
+
+28/28 checks passed

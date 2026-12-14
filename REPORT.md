@@ -180,3 +180,22 @@ School Wi-Fi (rtt, jitter, client isolation, firewalls) with 25 devices; 24 real
 cd ~/Projects/music-theory-rpg-rhythm-game && npm start        # PORT=8090 npm start if 8080 is taken (it was, on this machine)
 ```
 Students open `http://<teacher-ip>:8080/?team=Team%203`, teacher opens `http://localhost:8080/` and `/leaderboard`. Everything else is in `docs/CLASS-READY.md`.
+
+# Prologue spike: party intro, staff notation, top-down room
+
+Branch `feat/intro-spike` off `feat/class-ready`. One intro screen, not the campaign. **Not pushed, not deployed.**
+
+## What works (browser-checked, `docs/shots/intro-check.txt`: 28/28)
+
+- `public/intro.html` + `public/intro.js`, served by the game server at `/intro.html`; the map/top nav in `public/index.html` has a small Prologue link.
+- Top-down 400×260 pixel room painted with `public/art.js`'s palette and `Buf` (no image files): Bram (root), Tia (third) and Quinn (fifth) from `art.js`. Active hero moves with WASD/arrows or the on-screen D-pad; heroes switch with 1/2/3, Tab, or the on-screen hero buttons. Wall, pillar and altar collision; left/right flips the sprite, up uses a back-view variant (skin of the head area repainted in the hair/hat ramp), with a walk bob and a floor facing tick.
+- Three note stones C, E, G (root/third/fifth), derived from `CC.theory.chord('C')`. When each hero stands on its matching stone the party unites (`The party unites!` banner, chips ✓) and Web Audio plays C4/E4/G4 as a chord. `Hear C major` replays it; `Reset room` resets positions.
+- Real treble staff via vendored abcjs 6.4.4 (`public/vendor/abcjs.js`, copied from `~/Projects/score/web/abcjs.js`): ABC `X:1 M:4/4 L:1/4 K:C "C" [CEG]4 |]` shows treble clef, 4/4, chord symbol C, and C4/E4/G4 stacked in role colours with leader labels (`G4 fifth`, `E4 third`, `C4 root`), plus a legend. The staff is visible before and after uniting (highlighted after) so the learning moment stays beside the room.
+- Layout checked at 1440×900 and 390×844 (emulated Chromium): room, staff, labels and touch controls fit; touch targets ≥44 px; no horizontal overflow; no console errors. Existing suite still passes: `npm test` → 46/46.
+
+## Still a spike / not proven
+
+- Movement is deliberately small: one active hero at a time, axis-separated AABB collision against three fixed rectangles, no NPCs, no room transitions, no camera, no world-map integration, no gamepad, only a 2-step walk bob + flip/back view. **Movement/collision/touch seam for the Claude subagent in `public/intro.js`:** state/data ~L60–110, pointer/touch wiring in `buildUi()` ~L110–140, keyboard in the `KEYDIR` block ~L150–175, `blocked()` collision ~L215–225, movement/settle in `update()` ~L230–260, drawing in `drawStone`/`drawHero`/`draw` ~L280–380. `tools/intro-check.mjs` covers the current handoff.
+- Audio was verified as `AudioContext.state === 'running'` plus oscillator scheduling / `lastChord` / `chordPlays` counters, **not listened to** on a real device. iPad Safari Web Audio unlock and real touch were not tested (only emulated 390×844 in Chromium); no MIDI input.
+- abcjs is 473 KB vendored; note labels are appended to its SVG using path `data-name` attributes (stable in 6.4.4 — re-check on upgrade). Fonts come from Google Fonts like the rest of the game; offline falls back to monospace.
+- Sync between laptops is not part of the intro; the class-server clock caveats in `docs/CLASS-READY.md` still apply to the fight. The Prologue runs fully local/static.

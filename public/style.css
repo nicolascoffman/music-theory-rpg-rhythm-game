@@ -38,6 +38,9 @@ input[type=text],input[type=number],select{min-height:44px;border:3px solid var(
 .top h1{font-size:clamp(18px,2.6vw,28px);text-shadow:4px 4px 0 var(--red3),0 0 0 var(--ink0)}
 .tabs{display:flex;gap:8px}
 .tabs button[aria-pressed=true]{background:linear-gradient(180deg,#ffd75a,var(--gold2) 60%,#876010);color:var(--ink0);text-shadow:none}
+.tabs a.prologue{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:3px solid var(--ink0);background:linear-gradient(180deg,var(--gold3),var(--gold2) 55%,#876010);color:var(--ink0);font:9px/1.2 var(--px);text-decoration:none;box-shadow:0 0 0 2px var(--st4),inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(5,4,15,.45)}
+.tabs a.prologue:hover{filter:brightness(1.12)}
+.tabs a.prologue:focus-visible{outline:4px solid var(--gold3);outline-offset:2px}
 .who{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .who label.sel{display:flex;align-items:center;gap:6px;font:9px/1 var(--px);color:var(--st4)}
 .who select{min-height:40px;font-size:20px}

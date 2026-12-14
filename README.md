@@ -27,6 +27,8 @@ Settings, calibration and each team's progress are saved separately in each brow
 | `public/teams.js` | Team labels, part rotation, storage, the podium row, the ranking formula. Pure. |
 | `public/art.js`, `stages.js`, `scene.js` | The pixel engine (62-colour palette), nine stages, and the battle scene. No image files. |
 | `public/game.js`, `ui.js` | The fight (judging, audio, highway) and the screens around it (map, door, Teams). |
+| `public/intro.html`, `public/intro.js` | Prologue spike: top-down room, three heroes, C/E/G note stones, Web Audio C-major chord and the treble staff. |
+| `public/vendor/abcjs.js` | Vendored abcjs (from `~/Projects/score/web/abcjs.js`) used for the Prologue staff. |
 | `public/net.js` | Server-clock client: ping/pong sync, shared start, hit and result messages. |
 | `public/leaderboard.html` | A projector page: the team leaderboard from a running server. |
 | `server/server.js`, `sim.js` | Optional sync server and the class simulation. |
@@ -49,6 +51,7 @@ npm run shots        # screenshots + browser checks (needs Chrome and a static s
 npm run net-smoke    # a teacher browser and a team browser against the real server
 npm run class-sim    # 1 projector + 8 teams x 3 laptops (25 WebSocket clients) against a real server, with a mid-run drop and late joiners
 npm run class-browser  # a scripted teacher, team and projector in real Chrome; writes docs/shots/class-*
+npm run intro-check  # Prologue: keyboard/touch movement, united state, audio, staff, shots at 1440x900 and 390x844
 ```
 
 **Running a class:** see `docs/CLASS-READY.md` (commands, team labels, a 40–50 minute block, what the teacher sees when something fails, and what is still unverified on real Wi-Fi and laptops).

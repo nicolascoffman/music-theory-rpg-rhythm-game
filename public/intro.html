@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chord Crew · Prologue</title>
+<meta name="description" content="Chord Crew prologue: walk three heroes onto the note stones C, E and G to unite the party and hear the C major chord on the staff.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Prologue page: same 16-bit shell as the game, one room and one staff. */
+.intro-main{padding-bottom:26px}
+.intro-lead{font:20px/1.35 var(--vt);color:var(--gold4);min-height:2.7em;margin:6px 0 12px}
+.intro-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.intro-grid{grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr);align-items:start}}
+.gamewin{display:grid;gap:12px}
+.roomwrap{position:relative;max-width:760px;margin:0 auto;width:100%}
+#room{display:block;width:100%;height:auto;aspect-ratio:400/260;image-rendering:pixelated;border:3px solid var(--ink0);box-shadow:0 0 0 3px var(--st4);background:var(--ink1);touch-action:none}
+.roomwrap .crt{position:absolute;inset:3px;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 64%,rgba(5,4,15,.42) 100%)}
+.unite{position:absolute;inset:3px;display:grid;place-items:start center;padding-top:10px;pointer-events:none;background:linear-gradient(180deg,rgba(5,4,15,.72),rgba(5,4,15,0) 62%)}
+.unite .box{background:linear-gradient(180deg,#183a9a,#0a1840);border:3px solid var(--gold3);box-shadow:0 0 0 3px var(--ink0),inset 0 0 0 2px var(--b1);padding:10px 14px;text-align:center;animation:pop .35s steps(3)}
+.unite h2{font-size:clamp(11px,1.8vw,16px);color:var(--gold4);margin:0 0 6px;text-shadow:2px 2px 0 var(--ink0)}
+.unite p{margin:0;font:17px/1.2 var(--vt);color:#fff}
+@keyframes pop{from{transform:scale(.86);opacity:.2}to{transform:scale(1);opacity:1}}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad button{min-height:56px;height:56px;padding:0;font:16px/1 var(--px);touch-action:none}
+.dpad .up{grid-column:2;grid-row:1}
+.dpad .left{grid-column:1;grid-row:2}
+.dpad .down{grid-column:2;grid-row:2}
+.dpad .right{grid-column:3;grid-row:2}
+.dpad button[aria-pressed=true],.party button[aria-pressed=true]{background:linear-gradient(180deg,#ffd75a,var(--gold2) 60%,#876010);color:var(--ink0);text-shadow:none}
+.party{display:grid;gap:8px;flex:1;min-width:220px}
+.party button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font-size:10px;line-height:1.4;border-left:10px solid var(--c);min-height:50px}
+.party button small{font:17px/1 var(--vt);color:var(--gold4);text-shadow:none}
+.party button[aria-pressed=true] small{color:var(--ink0)}
+.staffwin h2{font-size:12px}
+#staff{color:#05040f;background:#fff;border:3px solid var(--ink0);box-shadow:0 0 0 3px var(--st4);padding:6px 4px;overflow:hidden;transition:box-shadow .2s}
+#staff.united{box-shadow:0 0 0 3px var(--gold3),0 0 18px 4px rgba(240,204,56,.55)}
+#staff svg{display:block;max-width:100%}
+.staffcap{font-size:18px;color:var(--st4);margin:8px 0 6px}
+.staffcap b{color:var(--gold4);font-weight:400}
+.legend{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.legend li{display:flex;align-items:center;gap:8px;font-size:19px;color:#fff;padding:2px 0}
+.legend i{width:14px;height:14px;background:var(--c);box-shadow:0 0 0 2px var(--ink0);flex:none}
+.legend b{font:10px/1 var(--px);color:var(--c);font-weight:400}
+.legend span{color:var(--st4)}
+.stonechips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 8px;border:2px solid var(--ink0);box-shadow:0 0 0 2px var(--st2);background:var(--ink2);font:10px/1.2 var(--px);color:var(--st4)}
+.chip b{color:var(--c);font-weight:400}
+.chip[data-on=true]{box-shadow:0 0 0 2px var(--gold3);background:var(--ink1);color:var(--gold4)}
+.chip::after{content:"·";color:var(--st3)}
+.chip[data-on=true]::after{content:"✓";color:var(--moss3)}
+.staffwin .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.staffwin .note{font-size:17px;margin-top:10px}
+.helpkeys{font-size:17px;color:var(--st4);margin-top:4px}
+@media(max-width:420px){
+  .dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,50px);gap:5px}
+  .dpad button{min-height:50px;height:50px}
+  .controls{gap:10px}
+  .party{min-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.unite .box{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top band">
+  <h1>Chord Crew · Prologue</h1>
+  <nav class="tabs intro-nav" aria-label="Screens">
+    <a class="prologue" href="index.html">Map</a>
+  </nav>
+</header>
+
+<main class="band intro-main">
+  <p class="intro-lead" id="introStatus" role="status" aria-live="polite">Walk Bram (root) to C, Tia (third) to E, Quinn (fifth) to G. Switch heroes with 1 / 2 / 3 or Tab.</p>
+
+  <div class="intro-grid">
+    <section class="win gamewin" aria-label="The prologue room">
+      <div class="roomwrap">
+        <canvas id="room" width="400" height="260" role="img" aria-label="Top-down dungeon room. Three heroes, Bram, Tia and Quinn, stand before three note stones labelled C, E and G."></canvas>
+        <div class="crt" aria-hidden="true"></div>
+        <div class="unite" id="unite" hidden>
+          <div class="box">
+            <h2>The party unites!</h2>
+            <p>C major · C4 (root) · E4 (third) · G4 (fifth)</p>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="dpad" id="pad" role="group" aria-label="Move the active hero">
+          <button type="button" class="up" data-dir="up" aria-label="Walk up">▲</button>
+          <button type="button" class="left" data-dir="left" aria-label="Walk left">◀</button>
+          <button type="button" class="down" data-dir="down" aria-label="Walk down">▼</button>
+          <button type="button" class="right" data-dir="right" aria-label="Walk right">▶</button>
+        </div>
+        <div class="party" id="party" role="group" aria-label="Choose the active hero"></div>
+      </div>
+      <p class="helpkeys">Keys: WASD or arrows walk · 1 / 2 / 3 or Tab switches hero. On a tablet, use the pad and the hero buttons.</p>
+    </section>
+
+    <section class="win staffwin" aria-label="C major notation">
+      <h2>C major — the chord the party makes</h2>
+      <div id="staff" role="img" aria-label="Treble staff showing a C major chord: C4, E4 and G4 stacked together under the chord symbol C."></div>
+      <p class="staffcap">Chord symbol <b>C</b> · treble staff notes <b>C4 – E4 – G4</b></p>
+      <ul class="legend" id="legend"></ul>
+      <div class="stonechips" id="stones" aria-label="Note stones"></div>
+      <div class="acts">
+        <button id="replay" class="go" disabled>Hear C major</button>
+        <button id="reset" class="alt">Reset room</button>
+      </div>
+      <p class="note" id="notest">Root, third, fifth: the three notes of a triad. Stack C4, E4 and G4 on the staff and you get C major. The room is the same chord, played with your feet.</p>
+    </section>
+  </div>
+</main>
+
+<script src="theory.js"></script>
+<script src="art.js"></script>
+<script src="vendor/abcjs.js"></script>
+<script src="intro.js"></script>
+</body>
+</html>
