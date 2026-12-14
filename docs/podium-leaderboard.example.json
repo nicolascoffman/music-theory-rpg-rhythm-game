@@ -1,0 +1,272 @@
+{
+ "kind": "chord-crew-team-leaderboard",
+ "example": "Seeded demo teams from tools/shots.mjs, not real students.",
+ "provisional": "Levels are proposals from gameplay evidence; a teacher accepts or overrides them. Teams only: no student data.",
+ "formula": "Points = 50% performance + 25% Harmony + 15% floors cleared + 10% improvement. Performance is the average of the team's best score on each floor it has played. Harmony is the share of chords landed together (counted only where parts were judged together). Floors cleared is out of 8. Improvement is the points gained from a floor's first attempt to its best. A missing part is left out, not scored as zero. Ties go to performance, then Harmony.",
+ "updated": "2026-12-14T10:30:00.000Z",
+ "rows": [
+  {
+   "team": "Team 1",
+   "floor": 1,
+   "tier": "Novice",
+   "score": 83,
+   "harmony": 85,
+   "grade": {
+    "A": 5,
+    "B": 6,
+    "C": 6,
+    "D": 4
+   },
+   "attempts": 4,
+   "updated": "2026-12-14T09:09:00.000Z",
+   "cleared": true,
+   "gain": 28
+  },
+  {
+   "team": "Team 1",
+   "floor": 2,
+   "tier": "Adept",
+   "score": 77,
+   "harmony": 80,
+   "grade": {
+    "A": 5,
+    "B": 6,
+    "C": 6,
+    "D": 4
+   },
+   "attempts": 2,
+   "updated": "2026-12-14T09:10:00.000Z",
+   "cleared": true,
+   "gain": 7
+  },
+  {
+   "team": "Team 1",
+   "floor": 3,
+   "tier": "Novice",
+   "score": 79,
+   "harmony": 80,
+   "grade": {
+    "A": 5,
+    "B": 6,
+    "C": 6,
+    "D": 4
+   },
+   "attempts": 1,
+   "updated": "2026-12-14T09:05:00.000Z",
+   "cleared": true,
+   "gain": 0
+  },
+  {
+   "team": "Team 1",
+   "floor": 4,
+   "tier": "Novice",
+   "score": 74,
+   "harmony": 75,
+   "grade": {
+    "A": 5,
+    "B": 6,
+    "C": 6,
+    "D": 4
+   },
+   "attempts": 1,
+   "updated": "2026-12-14T09:06:00.000Z",
+   "cleared": true,
+   "gain": 0
+  },
+  {
+   "team": "Team 1",
+   "floor": 5,
+   "tier": "Novice",
+   "score": 64,
+   "harmony": 65,
+   "grade": {
+    "A": 5,
+    "B": 6,
+    "C": 6,
+    "D": 4
+   },
+   "attempts": 1,
+   "updated": "2026-12-14T09:07:00.000Z",
+   "cleared": true,
+   "gain": 0
+  },
+  {
+   "team": "Team 1",
+   "floor": 6,
+   "tier": "Novice",
+   "score": 70,
+   "harmony": 70,
+   "grade": {
+    "A": 5,
+    "B": 6,
+    "C": 6,
+    "D": 4
+   },
+   "attempts": 1,
+   "updated": "2026-12-14T09:08:00.000Z",
+   "cleared": true,
+   "gain": 0
+  },
+  {
+   "team": "Red",
+   "floor": 1,
+   "tier": "Novice",
+   "score": 61,
+   "harmony": 60,
+   "grade": {
+    "A": null,
+    "B": 3,
+    "C": 5,
+    "D": null
+   },
+   "attempts": 2,
+   "updated": "2026-12-14T09:12:00.000Z",
+   "cleared": true,
+   "gain": 11
+  },
+  {
+   "team": "Red",
+   "floor": 2,
+   "tier": "Novice",
+   "score": 55,
+   "harmony": null,
+   "grade": {
+    "A": null,
+    "B": 3,
+    "C": 5,
+    "D": null
+   },
+   "attempts": 1,
+   "updated": "2026-12-14T09:13:00.000Z",
+   "cleared": true,
+   "gain": 0
+  },
+  {
+   "team": "Blue",
+   "floor": 1,
+   "tier": "Novice",
+   "score": 40,
+   "harmony": null,
+   "grade": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "attempts": 1,
+   "updated": "2026-12-14T09:14:00.000Z",
+   "cleared": false,
+   "gain": 0
+  }
+ ],
+ "ranking": [
+  {
+   "team": "Team 1",
+   "points": 73.3,
+   "P": 74.5,
+   "H": 75.83333333333333,
+   "F": 75,
+   "I": 58.33333333333333,
+   "floors": 6,
+   "cleared": 6,
+   "attempts": 10,
+   "best": {
+    "team": "Team 1",
+    "floor": 1,
+    "tier": "Novice",
+    "score": 83,
+    "harmony": 85,
+    "grade": {
+     "A": 5,
+     "B": 6,
+     "C": 6,
+     "D": 4
+    },
+    "attempts": 4,
+    "updated": "2026-12-14T09:09:00.000Z",
+    "cleared": true,
+    "gain": 28
+   },
+   "grade": {
+    "A": 5,
+    "B": 6,
+    "C": 6,
+    "D": 4
+   },
+   "updated": "2026-12-14T09:10:00.000Z",
+   "rank": 1
+  },
+  {
+   "team": "Red",
+   "points": 51.4,
+   "P": 58,
+   "H": 60,
+   "F": 25,
+   "I": 36.666666666666664,
+   "floors": 2,
+   "cleared": 2,
+   "attempts": 3,
+   "best": {
+    "team": "Red",
+    "floor": 1,
+    "tier": "Novice",
+    "score": 61,
+    "harmony": 60,
+    "grade": {
+     "A": null,
+     "B": 3,
+     "C": 5,
+     "D": null
+    },
+    "attempts": 2,
+    "updated": "2026-12-14T09:12:00.000Z",
+    "cleared": true,
+    "gain": 11
+   },
+   "grade": {
+    "A": null,
+    "B": 3,
+    "C": 5,
+    "D": null
+   },
+   "updated": "2026-12-14T09:13:00.000Z",
+   "rank": 2
+  },
+  {
+   "team": "Blue",
+   "points": 30.8,
+   "P": 40,
+   "H": null,
+   "F": 0,
+   "I": null,
+   "floors": 1,
+   "cleared": 0,
+   "attempts": 1,
+   "best": {
+    "team": "Blue",
+    "floor": 1,
+    "tier": "Novice",
+    "score": 40,
+    "harmony": null,
+    "grade": {
+     "A": null,
+     "B": null,
+     "C": null,
+     "D": null
+    },
+    "attempts": 1,
+    "updated": "2026-12-14T09:14:00.000Z",
+    "cleared": false,
+    "gain": 0
+   },
+   "grade": {
+    "A": null,
+    "B": null,
+    "C": null,
+    "D": null
+   },
+   "updated": "2026-12-14T09:14:00.000Z",
+   "rank": 3
+  }
+ ]
+}

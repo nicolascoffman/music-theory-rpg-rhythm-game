@@ -1,6 +1,7 @@
 // Chord Crew network client (reference). Browser ES module; also runs in Node 22+.
-// Implements the protocol in docs/development-spec.md: hello, ping/pong clock sync,
-// shared start, and per-note hit reports. Judging stays on this device.
+// Implements the protocol in docs/development-spec.md: hello, ping/pong clock sync (the tactus message shape),
+// shared start, per-note hit reports and team results. Judging stays on this device.
+// The clock is the server's, shared by ping/pong: a "server clock". It is not Ableton Link.
 
 // How good is the server clock? best = {rtt, offset, jitter}. The shared start can be off by up to rtt/2 (a one-way delay we
 // cannot see), so a slow round trip means an unfair Harmony window (30 ms). Thresholds are conservative and unproven on school Wi-Fi.
@@ -11,7 +12,7 @@ export function clockQuality({ rtt, offset, jitter = 0 }) {
   return { grade, rtt, offset, jitter, warn };
 }
 
-export function connect(url, { name, party, role, calib = 0, viewer = false }) {
+export function connect(url, { party, role, calib = 0, viewer = false }) {   // `name` is accepted by old callers and ignored
   const ws = new WebSocket(url);
   const handlers = {};
   const net = {
@@ -50,7 +51,8 @@ export function connect(url, { name, party, role, calib = 0, viewer = false }) {
     },
   };
   const pending = new Map();
-  ws.onopen = () => { net.send({ t: 'hello', name, party, role, calib, viewer }); (handlers.open || []).forEach(f => f()); };
+  // no name is sent: a party is a team label and a role is a part
+  ws.onopen = () => { net.send({ t: 'hello', party, role, calib, viewer }); (handlers.open || []).forEach(f => f()); };
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
     if (m.t === 'pong' && pending.has(m.c0)) { pending.get(m.c0)(m.s); pending.delete(m.c0); return; }

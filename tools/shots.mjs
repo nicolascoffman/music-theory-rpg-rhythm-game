@@ -25,6 +25,8 @@ T1.ev = { riddles: [{ f: 0, ok: true }, { f: 0, ok: true }, { f: 1, ok: true }, 
 RED.attempts.push(run(0, 8), run(0, 10), run(1, 9, { harmony: null, role: 'root' })); RED.state.prog = { 0: 1, 1: 1 };
 BLUE.attempts.push(run(0, 6, { role: 'third', harmony: null })); BLUE.state.prog = {};
 db.current = 'team-1';
+// The podium data shape, generated from the seeded demo teams (not hand-written): docs/podium-leaderboard.example.json
+{ const rows = TM.rowsOf(db); fs.writeFileSync(new URL('../docs/podium-leaderboard.example.json', import.meta.url), JSON.stringify({ kind: 'chord-crew-team-leaderboard', example: 'Seeded demo teams from tools/shots.mjs, not real students.', provisional: 'Levels are proposals from gameplay evidence; a teacher accepts or overrides them. Teams only: no student data.', formula: TM.FORMULA, updated: '2026-12-14T10:30:00.000Z', rows, ranking: TM.rankRows(rows) }, null, 1) + '\n'); }
 const seed = JSON.stringify(db), settings = JSON.stringify({ unlock: false, riddles: true, tier: 0, role: 'all', listen: false, bots: false, drums: false });
 
 const bot = `(()=>{ if(window.__bot) return; const D=CC.game.debug; window.__bot=setInterval(()=>{ const G=D.G(), ac=D.ac(); if(!G||!G.on||!ac) return; const now=ac.currentTime; let k=0;
@@ -104,7 +106,7 @@ try {
   await page.eval('document.getElementById("gsel").value="blue"; document.getElementById("gsel").dispatchEvent(new Event("change"))');
   check('grade: a team with one run shows "Not enough evidence" and cannot be accepted', await page.eval('document.querySelectorAll("#gcard .crit.nee").length') >= 3 && await page.eval('document.querySelector("[data-acc=C]").disabled'));
   await page.eval('document.getElementById("gsel").value="team-1"; document.getElementById("gsel").dispatchEvent(new Event("change"))');
-  for (const vp of VPS) { await page.viewport(...vp); await page.eval('window.scrollTo(0,0)'); await page.sleep(300); await shot('teams', vp); await page.eval('document.getElementById("gcard").scrollIntoView(); window.scrollBy(0,-120)'); await page.sleep(300); await shot('grade', vp); }
+  for (const vp of VPS) { await page.viewport(...vp); await page.eval('window.scrollTo(0,0)'); await page.sleep(300); await shot('teams', vp); await page.eval('document.getElementById("lb").scrollIntoView(); window.scrollBy(0,-90)'); await page.sleep(300); await shot('leaderboard', vp); await page.eval('document.getElementById("gcard").scrollIntoView(); window.scrollBy(0,-120)'); await page.sleep(300); await shot('grade', vp); }
   await page.viewport(390, 844); await page.eval('window.scrollTo(0,0)'); await page.sleep(300); await page.shot(`${OUT}teams-390x844-full.png`, { full: true });
 
   // ---------- privacy: what this browser kept ----------

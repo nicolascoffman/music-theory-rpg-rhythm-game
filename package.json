@@ -3,10 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "8-bit co-op rhythm game for chord theory: reference build, sync server and docs",
+  "description": "16-bit co-op rhythm game for chord theory: circle-of-fifths map, team leaderboard, optional sync server",
   "scripts": {
     "start": "node server/server.js",
-    "sim": "node server/sim.js"
+    "sim": "node server/sim.js",
+    "test": "node --test",
+    "shots": "node tools/shots.mjs",
+    "net-smoke": "node tools/net-smoke.mjs"
   },
   "engines": { "node": ">=22" },
   "dependencies": { "ws": "^8.18.0" }

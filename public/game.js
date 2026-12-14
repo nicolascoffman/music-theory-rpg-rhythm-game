@@ -123,7 +123,7 @@ function say(i) {
 }
 $('dnext').onclick = () => { const L = dlgLines(); if (SC.typing) { clearInterval(SC.typing); SC.typing = 0; $('dt').textContent = L[SC.line][1]; return; } if (SC.line >= L.length - 1) showRiddles(); else say(SC.line + 1); };
 function scIdle() { $('dlg').hidden = false; buildBoss(); setHP(100); SC.dead = false; scene.setDead(false); say(0); }
-function sizeScene() { const w = $('scene').parentElement.clientWidth - 8; if (w < 100) return; const r = w / 320, s = r < 2 ? Math.max(1, r) : Math.floor(r * 2) / 2; $('scn').style.width = 320 * s + 'px'; $('scn').style.height = 144 * s + 'px'; $('scene').style.width = 320 * s + 6 + 'px'; }
+function sizeScene() { const box = $('scene').parentElement, cs = getComputedStyle(box), w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 12; if (w < 100) return; const r = w / 320, s = r < 2 ? Math.max(1, r) : Math.floor(r * 2) / 2; $('scn').style.width = 320 * s + 'px'; $('scn').style.height = 144 * s + 'px'; $('scene').style.width = 320 * s + 6 + 'px'; }
 addEventListener('resize', sizeScene);
 
 // ---------- the form strip: every bar of the chart, with section and ii–V colour ----------
@@ -133,7 +133,7 @@ function drawForm(chs) {
   const n = chs.length, cols = n > 16 ? 8 : 4, tags = CC.theory.analyze(chs.map(c => c.sym)), id = SC.id, sec = id === 'garota';
   el.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   const lab = c => S.disp === 'ear' ? '·' : S.disp === 'roman' ? c.rom : c.sym;
-  el.innerHTML = chs.map((c, i) => `<div class="cell${sec ? ' s' + SECS[i] : ''}${tags[i] ? ' t-' + tags[i] : ''}" data-i="${i}" title="Bar ${i + 1}: ${esc(c.sym)}${tags[i] ? ' (' + { ii: 'ii', V: 'V', I: 'resolves home' }[tags[i]] + ')' : ''}"><small>${i + 1}</small>${esc(lab(c))}</div>`).join('');
+  el.innerHTML = chs.map((c, i) => `<div class="cell${c.sym.length > 5 ? ' l6' : c.sym.length > 4 ? ' l5' : ''}${sec ? ' s' + SECS[i] : ''}${tags[i] ? ' t-' + tags[i] : ''}" data-i="${i}" title="Bar ${i + 1}: ${esc(c.sym)}${tags[i] ? ' (' + { ii: 'ii', V: 'V', I: 'resolves home' }[tags[i]] + ')' : ''}"><small>${i + 1}</small>${esc(lab(c))}</div>`).join('');
   FORMC = { cells: [...el.children], len: n };
   $('formh').textContent = sec ? `${FORM.title}: A A B A, ${n} bars` : n === 12 ? 'The twelve bars' : `The form: ${n} chords`;
   const hasT = tags.some(Boolean);
@@ -271,7 +271,7 @@ function stats() {
 let LAST = null;
 function recordAttempt(completed) {
   const s = G.stats, cf = G.floor; if (cf < 0 || !s.total) return null;
-  const abs = s.errs.map(Math.abs), harm = G.role === 'all' ? s.harm / G.judged : (NET.on && NET.chordSeen ? s.srvHarm / G.judged : null);
+  const abs = s.errs.map(Math.abs); const mates = NET.on && (NET.lobby || []).find(p => p.party === team().label), harm = G.role === 'all' ? s.harm / G.judged : (mates && mates.members.length >= 2 ? s.srvHarm / G.judged : null);   // Harmony needs two or more parts judged together
   const hard = Object.entries(s.miss).sort((a, b) => b[1] - a[1])[0];
   const a = { id: Date.now().toString(36), floor: cf, tier: G.tier, role: G.role, total: G.judged, made: s.made, tight: s.tight, errMs: abs.length ? Math.round(abs.reduce((x, y) => x + y, 0) / abs.length) : null, harmony: harm == null ? null : Math.round(harm * 100) / 100, streak: s.best, completed, win: completed && SC.dead, hard: hard ? hard[0] : null, t: Date.now() };
   const t = team(); t.attempts.push(a);
@@ -516,7 +516,7 @@ async function netConnect(url, viewer) {
   NET.on = false; NET.msg = 'Connecting…'; netPill();
   let mod; try { mod = await import('./net.js'); } catch (e) { NET.msg = 'This page cannot load the network module (open it from the server, not from a file).'; netPill(); return; }
   const t = team(), party = t.id === TM.SOLO ? null : t.label;
-  NET.n = mod.connect(url, { name: party ? `${party}${S.seat ? '-' + S.seat : ''}` : 'solo', party, role: S.role === 'all' ? null : S.role, calib: S.calib, viewer: !!viewer }); NET.viewer = !!viewer; NET.url = url;
+  NET.n = mod.connect(url, { party, role: S.role === 'all' ? null : S.role, calib: S.calib, viewer: !!viewer }); NET.viewer = !!viewer; NET.url = url;
   NET.n.on('open', async () => {
     try { for (let k = 0; k < 2; k++) { const r = await NET.n.syncClock(10); NET.q = mod.clockQuality(r); if (k === 0) await new Promise(r2 => setTimeout(r2, 400)); } } catch (e) { /* offline */ }
     NET.on = true; NET.msg = ''; netPill();
@@ -524,10 +524,11 @@ async function netConnect(url, viewer) {
   });
   NET.n.on('close', () => { NET.on = false; clearInterval(NET.tm); NET.msg = 'Disconnected. Local play is unaffected.'; netPill(); });
   NET.n.on('lobby', m => { NET.lobby = m.parties; netPill(); });
-  NET.n.on('load', m => { if (Number.isInteger(m.floor) && FLOORS[m.floor]) { pick(m.floor, m.tier | 0); CC.ui.show('play'); } });
-  NET.n.on('start', m => { CC.ui.show('play'); showRiddlesSkip(); start({ at: m.at }); });
+  NET.n.on('load', m => { if (!NET.viewer && Number.isInteger(m.floor) && FLOORS[m.floor]) { pick(m.floor, m.tier | 0); CC.ui.show('play'); } });
+  NET.n.on('start', m => { if (NET.viewer) return; CC.ui.show('play'); showRiddlesSkip(); start({ at: m.at }); });
   NET.n.on('chord', m => { NET.chordSeen = true; if (m.harmony && G.on && G.stats) { G.stats.srvHarm++; fb('HARMONY!', P.gold[4], 800); } });
   NET.n.on('boss', m => { NET.cls = m; netPill(); });
+  NET.n.on('board', m => { NET.board = (m.rows || []).map(TM.validRow).filter(Boolean); netPill(); });
   NET.n.on('error', () => { NET.msg = 'Could not reach that server.'; netPill(); });
 }
 const showRiddlesSkip = () => { RID.open = false; $('rid').classList.remove('show'); };

@@ -108,7 +108,7 @@ function renderCard() {
   const i = SEL.floor, f = FLOORS[i], st = STAGES[stageOf(i)], fs = floorStatus(c, i), seal = WM.sealed(c, f.node), here = c.at === f.node, canPlay = fs.open && (here || c.unlock);
   const list = AS.ofFloor(t.attempts, i), best = AS.bestOf(list), chg = list.length > 1 ? AS.changes(t.attempts, i) : null, band = AS.floorBand(t.attempts, i);
   const why = seal ? seal : !WM.floorOpen(c, i) ? `Locked. Clear Floor ${i} first, or ask your teacher to unlock it.` : !here && !c.unlock ? `Your team is in ${nice(WM.label(c.at))}. Walk to ${nice(WM.label(f.node))} first${WM.needsDoor(c, f.node) ? ': its door needs ' + nice(WM.doorChord(f.node).sym) : ''}.` : '';
-  el.innerHTML = `<h2>Floor ${i + 1}${f.encore ? ' · Encore' : ''}: ${esc(st.n)} ${bandChip(band)}</h2><p class="note">${esc(st.place)} · ${esc(nice(WM.label(f.node)))}</p>
+  el.innerHTML = `<h2>Floor ${i + 1}${f.encore ? ' · Encore' : ''}: ${esc(st.n)} ${bandChip(band)}</h2><p class="note">${esc(st.place)}${f.node === "portal" ? "" : " · " + esc(nice(WM.label(f.node)))}</p>
     <div class="prog">${esc(progText(i))}</div>
     <dl class="kv"><dt>Skill</dt><dd>${esc(f.skill)}</dd><dt>Best score</dt><dd>${best ? AS.score(best) : '–'}</dd><dt>Attempts</dt><dd>${list.length}</dd><dt>Cleared</dt><dd>${fs.n ? fs.tiers.map((x, k) => x ? TIERS[k].n + ' ✓' : '').filter(Boolean).join(' · ') : 'none yet'}</dd></dl>
     ${chg ? `<ul class="changes">${chg.items.filter(x => x.delta != null).map(x => `<li class="${x.better === true ? 'up' : x.better === false ? 'down' : ''}">${esc(x.text)}</li>`).join('')}</ul><p class="note">Best ${chg.bestScore}, latest ${chg.latestScore}.</p>` : ''}
@@ -195,7 +195,7 @@ function renderTeams() {
   const used = new Set(db.order);
   $('tsug').innerHTML = TM.SUGGEST.filter(l => !used.has(TM.slug(l))).map(l => `<button class="alt sm" data-sug="${esc(l)}">${esc(l)}</button>`).join('');
   $('tlist').innerHTML = db.order.map(id => { const t = db.teams[id], st = teamStats(t), solo = id === TM.SOLO;
-    return `<div class="trow"><div><div class="nm">${esc(t.label)}${id === db.current ? ' · this laptop' : ''}${solo ? ' <span class="dim">(testing, not ranked)</span>' : ''}</div><div class="note">${st.attempts} attempts · ${st.cleared} of ${FLOORS.length} floors cleared</div>${solo ? '' : `<div class="seats" aria-label="Parts by seat">${[1, 2, 3].map(n => `<span>Seat ${n}: ${TM.seatPart(t, n)}</span>`).join('')}</div>`}</div>
+    return `<div class="trow"><div><div class="nm">${esc(t.label)}${id === db.current ? ' · this laptop' : ''}${solo ? ' <span class="dim">(testing, not ranked)</span>' : ''}</div><div class="note">${st.attempts} attempt${st.attempts === 1 ? '' : 's'} · ${st.cleared} of ${FLOORS.length} floors cleared</div>${solo ? '' : `<div class="seats" aria-label="Parts by seat">${[1, 2, 3].map(n => `<span>Seat ${n}: ${TM.seatPart(t, n)}</span>`).join('')}</div>`}</div>
       <div class="acts">${solo ? '' : `<button class="alt sm" data-rot="${esc(id)}">Rotate parts</button>`}${id === db.current ? '' : `<button class="alt sm" data-use="${esc(id)}">Use here</button>`}${solo ? '' : `<button class="bad sm" data-del="${esc(id)}" aria-label="Remove ${esc(t.label)}">Remove</button>`}</div></div>`; }).join('');
   renderBoard(); renderGrades(); renderSrv();
   $('unlock2').checked = !!S.unlock;
@@ -212,16 +212,11 @@ $('tlist').addEventListener('click', ev => {
   else if (d && confirm(`Remove ${db.teams[d.dataset.del].label} and its progress from this browser?`)) { TM.removeTeam(db, d.dataset.del); saveDb(); refresh(); }
 });
 
-// leaderboard: local to this browser unless a class server is connected
-let SRVBOARD = null;
-async function pullBoard() {
-  const N = G.NET; if (!N.on || !N.url) { SRVBOARD = null; return; }
-  try { const r = await fetch(N.url.replace(/^ws/, 'http').replace(/\/+$/, '') + '/api/leaderboard'); if (r.ok) { const j = await r.json(); SRVBOARD = j.rows.map(TM.validRow).filter(Boolean); renderBoard(); } } catch (e) { SRVBOARD = null; }
-}
+// leaderboard: local to this browser unless a class server is connected (it pushes the team rows as they arrive)
 function renderBoard() {
-  const server = !!SRVBOARD, rows = server ? SRVBOARD : TM.rowsOf(db), rk = TM.rankRows(rows);
+  const N = G.NET, server = !!(N.on && N.board), rows = server ? N.board : TM.rowsOf(db), rk = TM.rankRows(rows);
   $('lbnote').textContent = server ? 'Class board from the server: every team that has posted a result.' : 'Local board: this browser only. Teams on other laptops appear here only when a class server is connected.';
-  $('lb').innerHTML = rk.length ? `<tr><th>#</th><th>Team</th><th>Points</th><th>Best score</th><th>Harmony</th><th>Floors</th><th>Gain</th><th>Runs</th><th>Proposed levels</th><th>Last run</th></tr>` + rk.map(r => `<tr class="${r.rank === 1 ? 'top1' : ''}"><td>${r.rank}</td><td class="team">${esc(r.team)}</td><td><b>${r.points}</b></td><td>${r.best.score} <span class="dim">F${r.best.floor} ${esc(r.best.tier)}</span></td><td>${r.H == null ? '<span class="dim">not measured</span>' : Math.round(r.H) + '%'}</td><td>${r.cleared} of ${FLOORS.length}</td><td>${r.I == null ? '–' : '+' + Math.round(r.I * .3)}</td><td>${r.attempts}</td><td>${'ABCD'.split('').map(k => `<span class="pill" title="Criterion ${k}, proposed">${k} ${r.grade[k] == null ? '–' : r.grade[k]}</span>`).join(' ')}</td><td>${esc(new Date(r.updated).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))}</td></tr>`).join('') : '<tr><td class="dim">No team has played yet. Add a team above, choose it at the top, and play a floor.</td></tr>';
+  $('lb').innerHTML = rk.length ? `<tr><th>#</th><th>Team</th><th>Points</th><th>Best score</th><th>Harmony</th><th>Floors</th><th>Gain</th><th>Runs</th><th>Proposed levels</th><th>Last run</th></tr>` + rk.map(r => `<tr class="${r.rank === 1 ? 'top1' : ''}"><td>${r.rank}</td><td class="team">${esc(r.team)}</td><td><b>${r.points}</b></td><td>${r.best.score} <span class="dim">F${r.best.floor} ${esc(r.best.tier)}</span></td><td>${r.H == null ? '<span class="dim">not measured</span>' : Math.round(r.H) + '%'}</td><td>${r.cleared} of ${FLOORS.length}</td><td>${r.I == null ? '–' : '+' + Math.round(r.I * .3)}</td><td>${r.attempts}</td><td>${'ABCD'.split('').map(k => `<span class="pill" title="Criterion ${k}, proposed level">${k}${r.grade[k] == null ? '–' : r.grade[k]}</span>`).join(' ')}</td><td>${esc(new Date(r.updated).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }))}</td></tr>`).join('') : '<tr><td class="dim">No team has played yet. Add a team above, choose it at the top, and play a floor.</td></tr>';
   $('lbf').textContent = TM.FORMULA;
 }
 
@@ -235,7 +230,7 @@ function renderGrades() {
       <p class="note">${c.evidence} event${c.evidence === 1 ? '' : 's'} so far (needs ${c.need})${c.confidence ? ' · confidence ' + c.confidence : ''}</p>
       <ul>${c.basis.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
       <div class="st">${d ? (d.status === 'accepted' ? `You accepted level ${d.level}.` : `You set level ${d.level} (proposal was ${d.proposed ?? 'none'}).`) : 'No decision yet.'}</div>
-      <div class="acts" style="margin-top:8px"><button class="go sm" data-acc="${k}" ${c.state === 'nee' ? 'disabled' : ''}>Accept proposal</button><select data-lv="${k}" aria-label="Your level for ${k}">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}"${d && d.level === n ? ' selected' : ''}>${n}</option>`).join('')}</select><button class="alt sm" data-ovr="${k}">Override</button></div></div>`; }).join('') +
+      <div class="acts" style="margin-top:8px"><button class="go sm" data-acc="${k}" ${c.state === 'nee' ? 'disabled' : ''}>Accept proposal</button><select data-lv="${k}" aria-label="Your level for ${k}">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}"${n === (d ? d.level : c.level ?? 4) ? ' selected' : ''}>${n}</option>`).join('')}</select><button class="alt sm" data-ovr="${k}">Override</button></div></div>`; }).join('') +
     `<div class="crit" style="grid-column:1/-1"><h3>What changed, floor by floor</h3>${floors.length ? `<table class="board"><tr><th>Floor</th><th>Best</th><th>Latest</th><th>Runs</th><th>Change since last run</th></tr>${floors.map(f => { const c = AS.changes(t.attempts, f); return `<tr><td>${f + 1}</td><td>${c.bestScore}</td><td>${c.latestScore}</td><td>${c.n}</td><td>${c.items.filter(x => x.delta != null).map(x => esc(x.text)).join(' · ') || 'first run'}</td></tr>`; }).join('')}</table>` : '<p class="note">No runs yet.</p>'}</div>`;
 }
 $('gsel').addEventListener('change', renderGrades);
@@ -253,13 +248,14 @@ function renderSrv() {
   const lob = N.lobby ? N.lobby.map(p => `${p.party || 'solo'} (${p.members.map(m => m.role || 'whole').join(', ')})`).join('; ') : '';
   st.innerHTML = `Connected to the <b>server clock</b> (not Ableton Link). ${q ? `<span class="pill ${q.grade}">clock ${q.grade}</span> round trip ${q.rtt.toFixed(0)} ms, offset ${q.offset.toFixed(0)} ms, jitter ${q.jitter.toFixed(0)} ms.` : 'Measuring the clock…'}${q && q.warn ? `<br><span class="warn">${esc(q.warn)}</span>` : ''}${q ? '<br><span class="dim">The school Wi-Fi clock is unproven. Test it with the room before relying on a shared start.</span>' : ''}${lob ? `<br>In the room: ${esc(lob)}.` : ''}${N.cls ? `<br>Class boss: ${Math.round(N.cls.hp)} of ${N.cls.max} HP${N.cls.dead ? ', defeated' : ''}.` : ''}`;
 }
-$('srvgo').onclick = async () => { const u = $('srvurl').value.trim(); if (!/^wss?:\/\//.test(u)) { G.NET.msg = 'Type the server address, like ws://192.168.1.20:8080'; renderSrv(); return; } await G.netConnect(u, $('srvview').checked); setTimeout(pullBoard, 1500); };
+$('srvgo').onclick = async () => { const u = $('srvurl').value.trim(); if (!/^wss?:\/\//.test(u)) { G.NET.msg = 'Type the server address, like ws://192.168.1.20:8080'; renderSrv(); return; } await G.netConnect(u, $('srvview').checked); };
 $('srvload').onclick = () => G.netHost('load'); $('srvstart').onclick = () => G.netHost('start');
 $('unlock2').onchange = () => { S.unlock = $('unlock2').checked; $('unlock').checked = S.unlock; try { localStorage.setItem('chordcrew.v1', JSON.stringify(S)); } catch (e) { /* private mode */ } refresh(); };
 $('exportbtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ exported: new Date().toISOString(), teams: db.order.map(id => db.teams[id]) }, null, 2)], { type: 'application/json' })); a.download = 'chord-crew-teams.json'; a.click(); $('tmsg').textContent = 'Downloaded. The file holds team labels and team totals only.'; };
 $('wipebtn').onclick = () => { if (confirm('Clear every team, attempt and decision from this browser?')) { localStorage.removeItem('chordcrew.teams.v2'); localStorage.removeItem('chordcrew.prog'); location.reload(); } };
 
-function refresh() { renderWho(); if (VIEW === 'map') renderMap(); else if (VIEW === 'teams') renderTeams(); }
+function renderPill() { const N = G.NET, q = N.q, el = $('netpill'); el.hidden = !(N.on && q); if (!el.hidden) { el.className = 'pill ' + q.grade; el.textContent = `server clock ${q.grade} · ${q.rtt.toFixed(0)} ms`; el.title = q.warn || 'The server clock is steady.'; } }
+function refresh() { renderWho(); renderPill(); if (VIEW === 'map') renderMap(); else if (VIEW === 'teams') renderTeams(); }
 CC.ui = { show, refresh, view: () => VIEW, openFloor, goTo, renderMap, state: () => ({ SEL }) };
 
 // start-up

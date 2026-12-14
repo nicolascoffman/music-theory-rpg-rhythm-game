@@ -1,0 +1,15 @@
+PASS  page: served by the Chord Crew server, which says so
+PASS  team laptop: connects and shows a server clock with rtt, offset and a grade
+PASS  team laptop: the status says "server clock" and not Link, and shows rtt/offset  Connected to the server clock (not Ableton Link). clock good round trip 0 ms, offset 0 ms, jitter 0 ms.The school Wi-Fi clock is unproven. Test it with the room
+PASS  teacher laptop: connects as the viewer
+PASS  teacher laptop: host buttons appear
+PASS  shared load: the team laptop jumps to Floor 1 Novice when the teacher loads it
+PASS  shared start: the team laptop starts on the server's start message
+PASS  the teacher laptop does not play
+PASS  result: a finished run posts a team row to the server
+PASS  leaderboard: the server has Red, team only, in the shared row shape  {"team":"Red","floor":1,"tier":"Novice","score":99,"harmony":null,"grade":{"A":null,"B":null,"C":null,"D":null},"attempts":1,"updated":"2026
+PASS  leaderboard: the team screen shows the class board from the server, with Red on it
+PASS  harmony: one part judged alone is "not measured", never a zero  harmony=null
+PASS  no console errors in either browser
+
+13 of 13 server checks passed

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chord Crew: team leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+ body{padding:16px}
+ .lbw{max-width:1280px;margin:0 auto}
+ .lbw h1{font-size:clamp(20px,3.4vw,40px);text-shadow:4px 4px 0 var(--red3);margin-bottom:14px}
+ #t{width:100%;border-collapse:collapse;font-size:clamp(22px,3vw,40px)}
+ #t th{font:clamp(9px,1.2vw,13px)/1.4 var(--px);color:var(--b4);text-align:left;padding:4px 10px 10px 0}
+ #t td{padding:10px 10px 10px 0;border-top:3px solid var(--ink3);white-space:nowrap}
+ #t td.team{font:clamp(14px,2.4vw,30px)/1.2 var(--px)}
+ #t tr.first td.team{color:var(--gold3)}
+ .pts{font:clamp(16px,2.6vw,34px)/1 var(--px)}
+ #f{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="lbw win">
+  <h1>Team leaderboard</h1>
+  <table id="t" aria-live="polite"></table>
+  <p class="note" id="s" role="status" style="margin-top:12px"></p>
+  <p class="note dim" id="f"></p>
+</div>
+<script>
+// Data: GET /api/leaderboard on the Chord Crew server (or ?src=http://host:8080). Teams only; levels are proposals.
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const src = (new URLSearchParams(location.search).get('src') || '').replace(/\/+$/, '');
+async function tick() {
+  try {
+    const d = await (await fetch(src + '/api/leaderboard', { cache: 'no-store' })).json(), rk = d.ranking || [];
+    $('t').innerHTML = rk.length ? '<tr><th>#</th><th>Team</th><th>Points</th><th>Best score</th><th>Harmony</th><th>Floors</th><th>Proposed levels A B C D</th></tr>' + rk.map(r => `<tr class="${r.rank === 1 ? 'first' : ''}"><td>${r.rank}</td><td class="team">${esc(r.team)}</td><td class="pts">${r.points}</td><td>${r.best.score}</td><td>${r.H == null ? '–' : Math.round(r.H) + '%'}</td><td>${r.cleared} of 8</td><td>${'ABCD'.split('').map(k => r.grade[k] == null ? '–' : r.grade[k]).join(' ')}</td></tr>`).join('') : '<tr><td>Waiting for the first team to finish a floor.</td></tr>';
+    $('s').textContent = d.provisional; $('f').textContent = d.formula;
+  } catch (e) { $('t').innerHTML = ''; $('s').textContent = 'No Chord Crew server found here. The leaderboard inside the game is local to each browser; start the server (npm start) to combine teams.'; }
+}
+tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>

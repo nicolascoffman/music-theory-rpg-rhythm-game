@@ -54,7 +54,7 @@
 <section id="v-play" class="band" hidden>
   <div class="bar" style="margin-bottom:10px">
     <div class="acts"><button id="back" class="alt">Map</button><button id="go" class="go">Start</button><button id="boss">Harder</button></div>
-    <div class="fhead" id="fhead"></div>
+    <div class="fhead" id="fhead"></div><span class="pill" id="netpill" hidden role="status"></span>
   </div>
   <div class="play">
     <div class="lcol">
@@ -119,18 +119,7 @@
       <div class="chips" id="tsug" aria-label="Suggested labels"></div>
       <div id="tlist"></div>
     </div>
-    <div class="win">
-      <h2>Leaderboard</h2>
-      <p class="note" id="lbnote"></p>
-      <div class="scroll"><table class="board" id="lb"></table></div>
-      <p class="note dim" id="lbf" style="margin-top:10px"></p>
-    </div>
-    <div class="win full">
-      <h2>Grade proposal</h2>
-      <div class="banner">Provisional. These are proposals from gameplay evidence, with their reasons. They are not grades. You accept each one or type your own level. Nothing is written to Toddle or any gradebook.</div>
-      <div class="addrow"><label class="sel" style="display:flex;gap:8px;align-items:center;font:9px/1 var(--px)">Team <select id="gsel" aria-label="Team to review"></select></label></div>
-      <div class="crits" id="gcard" style="margin-top:12px"></div>
-    </div>
+    <div class="stack">
     <div class="win">
       <h2>Class server</h2>
       <p class="note">Optional. Each laptop still judges its own notes; the server only combines results and shares a start. This is a <b>server clock</b>, not Ableton Link.</p>
@@ -145,6 +134,19 @@
       <p class="note" style="margin-top:6px">Opens all eight floors and skips the door gates, for a lesson that needs a specific floor.</p>
       <div class="acts" style="margin-top:12px"><button id="exportbtn" class="alt sm">Download team data</button><button id="wipebtn" class="bad sm">Clear all team data</button></div>
       <p class="note" id="tmsg" role="status" style="margin-top:8px"></p>
+    </div>
+    </div>
+    <div class="win full">
+      <h2>Leaderboard</h2>
+      <p class="note" id="lbnote"></p>
+      <div class="scroll"><table class="board" id="lb"></table></div>
+      <p class="note dim" id="lbf" style="margin-top:10px"></p>
+    </div>
+    <div class="win full">
+      <h2>Grade proposal</h2>
+      <div class="banner">Provisional. These are proposals from gameplay evidence, with their reasons. They are not grades. You accept each one or type your own level. Nothing is written to Toddle or any gradebook.</div>
+      <div class="addrow"><label class="sel" style="display:flex;gap:8px;align-items:center;font:9px/1 var(--px)">Team <select id="gsel" aria-label="Team to review"></select></label></div>
+      <div class="crits" id="gcard" style="margin-top:12px"></div>
     </div>
   </div>
 </section>

@@ -1,10 +1,13 @@
-// Chord Crew reference sync server.
+// Chord Crew reference server (optional: the game is fully playable from static files without it).
 // Serves ../public over HTTP and speaks the WebSocket protocol in docs/development-spec.md.
-// Laptops judge their own notes; this server only combines them into party chords,
-// the Harmony bonus and one shared boss, and writes a CSV log.
+// Laptops judge their own notes; this server only combines them into team chords, the Harmony bonus and one
+// shared boss, shares a start time on its own clock ("server clock", not Ableton Link), and keeps a team-only leaderboard.
+//
+// Privacy: teams are labels like "Team 1". Client names are ignored, per-note timing is used in memory to find Harmony
+// and never stored, logged or sent on, and leaderboard rows are refused unless they are exactly the team-row shape.
 //
 //   npm install
-//   npm start                 -> http://localhost:8080  (projector: http://<ip>:8080/#projector)
+//   npm start                 -> http://localhost:8080   (leaderboard page: /leaderboard.html, data: /api/leaderboard)
 //   PORT=9000 npm start
 
 import http from 'node:http';
@@ -12,20 +15,34 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+// The same pure modules the browser runs: one definition of a clean label, a valid row and the ranking formula.
+for (const f of ['theory', 'content', 'worldmap', 'assessment', 'teams']) await import(`../public/${f}.js`);
+const TM = globalThis.CC.teams;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');
 const LOGS = path.join(ROOT, 'logs');
-const PORT = +process.env.PORT || 8080;
+const PORT = process.env.PORT === undefined ? 8080 : +process.env.PORT;
 const HARMONY_MS = 30;          // max spread of part errors for a Harmony chord
 const RESOLVE_MS = +process.env.RESOLVE_MS || 400; // wait after a chord's first report for the other parts
 
-// ---------- static files ----------
+// ---------- the team-only leaderboard ----------
+const BOARD_FILE = path.join(LOGS, 'leaderboard.json');
+const board = new Map();                    // "team|floor" -> row (team totals only)
+try { for (const r of JSON.parse(fs.readFileSync(BOARD_FILE, 'utf8'))) { const v = TM.validRow(r); if (v) board.set(`${v.team}|${v.floor}`, v); } } catch (e) { /* none yet */ }
+const rows = () => [...board.values()];
+const saveBoard = () => { try { fs.mkdirSync(LOGS, { recursive: true }); fs.writeFileSync(BOARD_FILE, JSON.stringify(rows(), null, 1)); } catch (e) { /* read-only disk: keep serving from memory */ } };
+const boardDoc = () => ({ kind: 'chord-crew-team-leaderboard', provisional: 'Levels are proposals from gameplay evidence; a teacher accepts or overrides them. Teams only: no student data.', formula: TM.FORMULA, updated: new Date().toISOString(), rows: rows(), ranking: TM.rankRows(rows()) });
+
+// ---------- static files and the small JSON API ----------
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
-  const url = decodeURIComponent(req.url.split('?')[0]);
+  let url; try { url = decodeURIComponent(req.url.split('?')[0]); } catch (e) { res.writeHead(400).end(); return; }
+  if (url === '/api/health') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ chordcrew: true, clock: 'server' })); return; }
+  if (url === '/api/leaderboard') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }).end(JSON.stringify(boardDoc())); return; }
+  if (url === '/leaderboard') url = '/leaderboard.html';
   const file = path.join(PUB, url === '/' ? 'index.html' : url);
-  if (!file.startsWith(PUB)) { res.writeHead(403).end(); return; }
+  if (!file.startsWith(PUB + path.sep)) { res.writeHead(403).end(); return; }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(buf);
@@ -33,8 +50,7 @@ const server = http.createServer((req, res) => {
 });
 
 // ---------- state ----------
-const clients = new Map();                 // ws -> {id, name, party, role, viewer}
-let nextId = 1;
+const clients = new Map();                 // ws -> {party, role, viewer}
 const game = { floor: null, tier: null, judged: 1, winMs: 110, base: 0, boss: { hp: 100, max: 100, dead: false }, chords: new Map(), session: null };
 
 const send = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
@@ -45,20 +61,20 @@ const partyRoles = party => players().filter(c => c.party === party).map(c => c.
 const partyNames = () => [...new Set(players().map(c => c.party))];
 
 function lobby() {
-  const parties = partyNames().map(p => ({ party: p, members: players().filter(c => c.party === p).map(c => ({ name: c.name, role: c.role })) }));
+  const parties = partyNames().map(p => ({ party: p, members: players().filter(c => c.party === p).map(c => ({ role: c.role })) }));
   all({ t: 'lobby', parties });
 }
 
-// ---------- CSV log ----------
+// ---------- CSV log: one row per team chord, never per person ----------
 function log(row) {
   if (!game.session) return;
   fs.mkdirSync(LOGS, { recursive: true });
   const f = path.join(LOGS, `${game.session}.csv`);
-  if (!fs.existsSync(f)) fs.writeFileSync(f, 'time,session,student,party,role,floor,tier,ev,result,err_ms,pc_played,held,harmony\n');
+  if (!fs.existsSync(f)) fs.writeFileSync(f, 'time,session,team,floor,tier,ev,result,harmony\n');
   fs.appendFileSync(f, row.map(v => (v ?? '')).join(',') + '\n');
 }
 
-// ---------- party chords ----------
+// ---------- team chords ----------
 function report(c, m) {
   const key = `${m.party}:${m.ev}`;
   let ch = game.chords.get(key);
@@ -67,8 +83,7 @@ function report(c, m) {
     ch.timer = setTimeout(() => resolve(key), RESOLVE_MS);
     game.chords.set(key, ch);
   }
-  if (m.ok) ch.parts[m.part] = m.err;
-  log([Date.now(), game.session, c.name, m.party, m.part, game.floor, game.tier, m.ev, m.ok ? 'made' : 'wrong', m.err, m.pc, m.held, '']);
+  if (m.ok !== false && TM.PARTS.includes(m.part) && Number.isFinite(m.err)) ch.parts[m.part] = m.err;   // kept in memory only, to find the spread
   if (ch.expected.every(r => ch.parts[r] != null)) { clearTimeout(ch.timer); resolve(key); }
 }
 
@@ -83,9 +98,10 @@ function resolve(key) {
   let dmg = 0;
   if (made) dmg = game.base * (crit ? 1.25 : 1) * (harmony ? 1.3 : 1);
   else if (got.length) dmg = game.base * 0.4;
-  const parts = Object.fromEntries(ch.expected.map(r => [r, ch.parts[r] ?? null]));
-  toParty(ch.party, { t: 'chord', party: ch.party, ev: ch.ev, parts, made, crit, harmony, dmg: +dmg.toFixed(2) });
-  log([Date.now(), game.session, '', ch.party, 'party', game.floor, game.tier, ch.ev, made ? 'made' : got.length ? 'half' : 'miss', '', '', '', harmony ? 1 : 0]);
+  const landed = Object.fromEntries(ch.expected.map(r => [r, ch.parts[r] != null]));   // which parts landed: no timing leaves the server
+  toParty(ch.party, { t: 'chord', party: ch.party, ev: ch.ev, parts: landed, made, crit, harmony, dmg: +dmg.toFixed(2) });
+  log([Date.now(), game.session, ch.party, game.floor, game.tier, ch.ev, made ? 'made' : got.length ? 'half' : 'miss', harmony ? 1 : 0]);
+  ch.parts = {};                                                                      // the errors are gone once the chord is resolved
   if (dmg && !game.boss.dead) {
     game.boss.hp = Math.max(0, game.boss.hp - dmg);
     game.boss.dead = game.boss.hp <= 0;
@@ -94,18 +110,25 @@ function resolve(key) {
 }
 
 // ---------- messages ----------
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server, maxPayload: 16 * 1024 });
 wss.on('connection', ws => {
-  clients.set(ws, { id: nextId++, name: '?', party: null, role: null, viewer: false });
+  clients.set(ws, { party: null, role: null, viewer: false });
+  send(ws, { t: 'board', rows: rows() });
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object') return;
     const c = clients.get(ws);
     switch (m.t) {
       case 'ping': send(ws, { t: 'pong', c0: m.c0, s: Date.now() }); break;
-      case 'hello': Object.assign(c, { name: String(m.name || '?').slice(0, 24), party: m.party || null, role: m.role || null, viewer: !!m.viewer, calib: m.calib }); lobby(); break;
-      // Teacher (projector) messages:
+      case 'hello': {
+        const lab = TM.cleanLabel(m.party);                        // "name" is ignored on purpose; the party must be a clean team label
+        Object.assign(c, { party: m.party && lab.ok ? lab.label : null, role: TM.PARTS.includes(m.role) ? m.role : null, viewer: !!m.viewer });
+        lobby(); break;
+      }
+      // Teacher (projector) messages: only a viewer may steer the class.
       case 'load': {
-        // m: {floor, tier, judged: number of judged chords in the chart, winMs, chart}
+        if (!c.viewer) break;
+        // m: {floor, tier, judged: number of judged chords in the chart, winMs}
         const n = Math.max(1, partyNames().length);
         Object.assign(game, { floor: m.floor, tier: m.tier, judged: Math.max(1, m.judged | 0), winMs: m.winMs || 110 });
         game.base = 100 / (0.65 * game.judged);
@@ -116,19 +139,27 @@ wss.on('connection', ws => {
         break;
       }
       case 'start': {
+        if (!c.viewer) break;
         const at = Date.now() + (m.lead || 2000);
         const d = new Date();
-        game.session = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${m.label || 'class'}`;
+        game.session = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(m.label || 'class').replace(/[^\w-]/g, '').slice(0, 24) || 'class'}`;
         all({ t: 'start', at, bpm: m.bpm, bpc: m.bpc });
         break;
       }
-      case 'end': all({ t: 'end', win: game.boss.dead, boss: game.boss }); break;
+      case 'end': if (c.viewer) all({ t: 'end', win: game.boss.dead, boss: game.boss }); break;
+      case 'clear': if (c.viewer) { board.clear(); saveBoard(); all({ t: 'board', rows: [] }); } break;
       // Player messages:
       case 'hit': if (c.party) report(c, { ...m, party: c.party, part: m.part || c.role }); break;
       case 'power': if (c.party) toParty(c.party, { t: 'power', party: c.party, kind: m.kind, level: m.level }); break;
+      case 'result': {                                             // a team's best on one floor: only the exact team-row shape is kept
+        const row = TM.validRow(m.row);
+        if (!row || (c.party && row.team !== c.party)) { send(ws, { t: 'rejected', why: 'not a team row' }); break; }
+        board.set(`${row.team}|${row.floor}`, row); saveBoard(); all({ t: 'board', rows: rows() });
+        break;
+      }
     }
   });
   ws.on('close', () => { clients.delete(ws); lobby(); });
 });
 
-server.listen(PORT, () => console.log(`Chord Crew server on http://localhost:${PORT}  (WebSocket on the same port)`));
+server.listen(PORT, () => console.log(`Chord Crew server on http://localhost:${server.address().port}  (WebSocket on the same port; server clock, not Ableton Link)`));

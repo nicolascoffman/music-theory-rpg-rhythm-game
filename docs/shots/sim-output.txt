@@ -1,0 +1,5 @@
+clock offsets (ms): 0.0 0.0 0.0 0.0 0.0 0.0  best rtt: 0 ms
+boss defeated by party A
+party A: 16/16 made, 16 Harmony
+party B: 7/16 made, 3 Harmony
+boss: 0.0 / 200 HP, defeated: true
