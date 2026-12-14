@@ -39,11 +39,19 @@ const PODIUM_URL = (process.env.PODIUM_URL || '').replace(/\/+$/, '');
 let podiumWarned = false;
 async function pushPodium(row) {
   if (!PODIUM_URL) return;
-  const body = JSON.stringify(toPodium(row));
-  try {
-    const r = await fetch(PODIUM_URL + '/api/leaderboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
-    if (!r.ok && !podiumWarned) { console.error('podium leaderboard refused the result:', r.status); podiumWarned = true; }
-  } catch (e) { if (!podiumWarned) { console.error('podium leaderboard unreachable; play continues'); podiumWarned = true; } }
+  // Send the team aggregate, not the one floor just posted: a weeklong board ranks
+  // each team's best run, so a later weaker floor must not replace a stronger one.
+  const teams = TM.rankRows(rows());
+  const rowsOut = teams.map(r => ({
+    team: r.team, floor: r.best.floor, tier: r.best.tier, score: r.best.score,
+    harmony: r.best.harmony, grade: r.grade, attempts: r.attempts, updated: r.updated,
+  }));
+  for (const bodyRow of rowsOut) {
+    try {
+      const r = await fetch(PODIUM_URL + '/api/leaderboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(toPodium(bodyRow)) });
+      if (!r.ok && !podiumWarned) { console.error('podium leaderboard refused the result:', r.status); podiumWarned = true; }
+    } catch (e) { if (!podiumWarned) { console.error('podium leaderboard unreachable; play continues'); podiumWarned = true; } }
+  }
 }
 
 // ---------- static files and the small JSON API ----------

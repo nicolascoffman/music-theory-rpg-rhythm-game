@@ -57,7 +57,7 @@ Each laptop still judges its own notes. The server only combines results and sha
 - Per-part timing is used in memory to find Harmony (parts within 30 ms), then dropped: it is not logged and not sent back out.
 - Only a teacher laptop (the "viewer") can load a floor or start everyone.
 - Results post to `/api/leaderboard` as team rows; anything that is not exactly the team-row shape is refused (`docs/podium-leaderboard.example.json`).
-- **Podium bridge:** start the game server with `PODIUM_URL=http://127.0.0.1:8792` and every accepted team row is converted to podium's 0–1, nullable-grade shape and posted to podium's `/api/leaderboard`. A podium outage never blocks play. The conversion is in `server/podium.js`; test it with `node --test test/podium-sync.test.js`.
+- **Podium bridge:** start the game server with `PODIUM_URL=http://127.0.0.1:8792` and every accepted team row is converted to podium's 0–1, nullable-grade shape and posted to podium's `/api/leaderboard`. A podium outage never blocks play. The bridge sends each team's **best run** aggregate, so a later weaker floor cannot replace a stronger one; the conversion is in `server/podium.js`; test it with `node --test test/podium-sync.test.js`.
 - The game's own `/leaderboard.html` reads the game server directly; podium's `/leaderboard` reads the bridge. Both are team-only.
 - Web MIDI needs a secure context: `localhost` counts, `http://192.168.x.x` does not. Computer keys and on-screen keys always work.
 
