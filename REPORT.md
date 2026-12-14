@@ -21,15 +21,15 @@ Branch `feat/snes-map-grade`, worktree `.worktrees/rebuild`, cut from `main` at 
 
 **Teams.** A teacher-facing Teams screen: add a label, rotate parts (seats 1–3 map to root/third/fifth and shift on rotate), use a team on this laptop, remove, download team data, clear all. A team-only leaderboard with the formula on screen and a "local to this browser" notice. Solo stays for testing and is never ranked.
 
-**Grade proposals.** See below. **Server.** `server/server.js` serves the game, `/api/health`, `/api/leaderboard`, a shared start, team chords with Harmony and a shared boss; `public/leaderboard.html` is a projector page.
+**Grade proposals.** See below. **Server.** `server/server.js` serves the game, `/api/health`, `/api/leaderboard`, a shared start, team chords with Harmony and a shared boss; `public/leaderboard.html` is a projector page. With `PODIUM_URL` set, every accepted row is sent to a podium `/api/leaderboard` after conversion by `server/podium.js`; a podium outage never blocks play.
 
 ## Verification (commands run, output as printed)
 
 ```
 $ node --test
-ℹ tests 40
+ℹ tests 42
 ℹ suites 0
-ℹ pass 40
+ℹ pass 42
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
@@ -88,7 +88,7 @@ A proposal, never a grade. There is no total and no final level; nothing is writ
 
 ## What is still unproven
 
-- **Server, podium and school Wi-Fi.** Everything above ran on `localhost` (round trip 0 ms). That proves the protocol and the privacy gates, not a clock on school Wi-Fi. Thresholds for "good / fair / poor" (≤20 ms, ≤50 ms, jitter ≤10 / 25 ms) are my guesses. Nothing was integrated into `~/Projects/podium` (read-only): there is a standalone projector page and a JSON shape, not a podium widget. The tactus test plan in `docs/development-spec.md` (two laptops recorded by phone, under 20 ms apart) has not been run.
+- **Server, podium and school Wi-Fi.** The game server and its podium bridge ran on `localhost` (round trip 0 ms): a team row reached podium's `/api/leaderboard` with score 0.82, harmony 0.61 and a null C, and podium rendered it. That proves the protocol, the conversion and the privacy gates, not a clock on school Wi-Fi. Thresholds for "good / fair / poor" (≤20 ms, ≤50 ms, jitter ≤10 / 25 ms) are my guesses. Podium's server was started from its worktree on port 8792 for this test; nothing was installed or restarted. The tactus test plan in `docs/development-spec.md` (two laptops recorded by phone, under 20 ms apart) has not been run.
 - **Audio.** Headless Chrome ran the audio code but nobody listened. The Garota backing is the existing engine (4-on-the-floor kick, snare and hat plus chord voices), not a bossa rhythm: correct to the contract, stylistically plain. HDMI delay on the projector and per-laptop calibration are untested.
 - **Devices.** Only Chromium was driven. Safari, Firefox, Web MIDI and real touch were not tested. At 390 px wide the map's tap targets are about 40 px (the dungeon ring is tight); the floor list gives 44 px rows for every floor, but doors to floor-less keys need the map.
 - **Grades against real work.** No student or class data has been run through the proposal.

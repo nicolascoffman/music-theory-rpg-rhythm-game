@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { toPodium } from './podium.js';
 // The same pure modules the browser runs: one definition of a clean label, a valid row and the ranking formula.
 for (const f of ['theory', 'content', 'worldmap', 'assessment', 'teams']) await import(`../public/${f}.js`);
 const TM = globalThis.CC.teams;
@@ -33,6 +34,17 @@ try { for (const r of JSON.parse(fs.readFileSync(BOARD_FILE, 'utf8'))) { const v
 const rows = () => [...board.values()];
 const saveBoard = () => { try { fs.mkdirSync(LOGS, { recursive: true }); fs.writeFileSync(BOARD_FILE, JSON.stringify(rows(), null, 1)); } catch (e) { /* read-only disk: keep serving from memory */ } };
 const boardDoc = () => ({ kind: 'chord-crew-team-leaderboard', provisional: 'Levels are proposals from gameplay evidence; a teacher accepts or overrides them. Teams only: no student data.', formula: TM.FORMULA, updated: new Date().toISOString(), rows: rows(), ranking: TM.rankRows(rows()) });
+// Optional bridge to the podium projector: PODIUM_URL=http://127.0.0.1:8792. A failure never blocks play.
+const PODIUM_URL = (process.env.PODIUM_URL || '').replace(/\/+$/, '');
+let podiumWarned = false;
+async function pushPodium(row) {
+  if (!PODIUM_URL) return;
+  const body = JSON.stringify(toPodium(row));
+  try {
+    const r = await fetch(PODIUM_URL + '/api/leaderboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+    if (!r.ok && !podiumWarned) { console.error('podium leaderboard refused the result:', r.status); podiumWarned = true; }
+  } catch (e) { if (!podiumWarned) { console.error('podium leaderboard unreachable; play continues'); podiumWarned = true; } }
+}
 
 // ---------- static files and the small JSON API ----------
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
@@ -155,6 +167,7 @@ wss.on('connection', ws => {
         const row = TM.validRow(m.row);
         if (!row || (c.party && row.team !== c.party)) { send(ws, { t: 'rejected', why: 'not a team row' }); break; }
         board.set(`${row.team}|${row.floor}`, row); saveBoard(); all({ t: 'board', rows: rows() });
+        void pushPodium(row);
         break;
       }
     }
