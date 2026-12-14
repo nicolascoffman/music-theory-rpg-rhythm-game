@@ -1,0 +1,62 @@
+
+> chord-crew@0.1.0 test
+> node --test
+
+✔ bands: A 7–8, B 5–6, C 3–4, D 1–2, and 0 is below the bands (1.227504ms)
+✔ no evidence: every criterion says "not enough evidence" and no level is invented (0.678147ms)
+✔ thin evidence stays "not enough evidence": one attempt is not enough for B or C (0.343444ms)
+✔ C proposes from accuracy, timing, Harmony, completion and best run; each reason is quoted (0.386724ms)
+✔ confidence rises with evidence (0.108541ms)
+✔ A: riddles, bestiary and the style answer (0.690698ms)
+✔ B: improvement, tier reached, practice and part rotation (0.321443ms)
+✔ D: structured reflections and the attempt graph, with the chord they named checked against the run (0.345804ms)
+✔ repeats improve the score: best and latest are both kept, and what changed is shown (0.477815ms)
+✔ the floor badge on the map is the band of the best run there (0.233632ms)
+✔ the teacher decides: accept copies a proposal, override takes a typed level, and a proposal is never a final level (0.262703ms)
+✔ attempt score: accuracy first, then timing, then crits (0.107101ms)
+✔ a run's roster is frozen at the start: a dropped part is a miss, a late laptop changes nothing, a late team is ignored (1003.064003ms)
+✔ the boss is 100 HP per team, sized at load and again at the start, and a start with no new load is a fresh fight (1068.445137ms)
+✔ a team with no part-playing laptop is not a team in the roster: no boss HP, no chord (492.144425ms)
+✔ the board keeps a team's best row when its three laptops each post their own (1559.403724ms)
+✔ Garota loads as 40 bars, A A B A, one chord a bar (1.780009ms)
+✔ the preset, the floor and the stage line up: an F-key encore at the F node (0.399815ms)
+✔ every chord parses to a triad the party plays, with the 7th kept for the backing (0.752438ms)
+✔ ii–V and resolution are marked on the long form (0.393984ms)
+✔ the old triad floors still parse and spell as before (0.393774ms)
+✔ the form matches score/web/bossa.js, bar for bar (2.041471ms)
+✔ test/load.js (26.936517ms)
+✔ notation: C major reads C4 E4 G4 at middle C, root position (1.800889ms)
+✔ notation: the game chords spell correctly (naturals, sharps, flats, minor, 7ths) (0.613847ms)
+✔ notation: ABC carries each accidental and the right octave mark (0.299154ms)
+✔ notation: every chord of every preset and of Garota keeps the rules (root in octave 4, ascending, pitch classes match) (1.331444ms)
+✔ podium bridge converts 0–100 to 0–1 and keeps only team fields (1.486916ms)
+✔ podium bridge: a null Harmony stays null, and bad rows are refused (0.255522ms)
+✔ server: health, a team result in, a clean leaderboard out, and everything else refused (1103.911316ms)
+✔ server: Harmony is found from part timing, and no per-part timing comes back out (557.283809ms)
+✔ clock quality: a slow or jittery round trip warns, and the label says server clock (0.422034ms)
+✔ team labels are de-identified: plain labels pass; emails, IDs and symbols do not (1.915411ms)
+✔ teams are added once, removed, and Solo stays (1.249953ms)
+✔ a team has three parts and the teacher rotates them (0.224632ms)
+✔ storage holds team totals only: no name, email, student, seat or per-note timing field exists (0.608576ms)
+✔ progress from the first build moves to Solo (0.193252ms)
+✔ podium rows have exactly the shared shape, one per team per floor, and never carry Solo (2.042642ms)
+✔ the server gate refuses anything that is not a team row (0.322884ms)
+✔ ranking: performance first, Harmony second, then floors cleared and improvement; the formula is on screen (6.641511ms)
+✔ the local leaderboard is built from this browser only, and from team rows only (0.493965ms)
+✔ the circle of fifths has 12 towns, each with a relative-minor dungeon, plus the portal (1.451756ms)
+✔ all eight floors are placed on the map and reachable by a teacher unlock (0.425015ms)
+✔ floors unlock in order; Giant Steps needs Floors 1–6; the encore needs Floor 7 (0.367914ms)
+✔ travel: a door guards each new key, an open door stays open, staying put costs nothing (0.788659ms)
+✔ the walk goes the short way round the rim (0.166572ms)
+✔ door chords: D opens G, E opens A minor, F# opens the Giant Steps portal (0.995081ms)
+✔ door gate: all three notes inside the window open it; wrong or missing notes keep it shut and say why (0.329773ms)
+✔ recommended next floor follows the team, tier by tier (0.359573ms)
+✔ per-team progress: tiers read from the bitmask (0.143671ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10633.817715

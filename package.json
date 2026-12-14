@@ -13,7 +13,8 @@
     "class-sim": "node tools/class-sim.mjs",
     "class-browser": "node tools/class-browser.mjs",
     "intro-check": "node tools/intro-check.mjs",
-    "intro-movement": "node tools/intro-movement-check.mjs"
+    "intro-movement": "node tools/intro-movement-check.mjs",
+    "battle-notation": "node tools/battle-notation-check.mjs"
   },
   "engines": { "node": ">=22" },
   "dependencies": { "ws": "^8.18.0" }

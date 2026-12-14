@@ -1,0 +1,44 @@
+server http://127.0.0.1:43793/  viewports 1440x900 and 390x844  chrome headless  2026-12-14T12:03:40.151Z
+PASS  engine: abcjs is loaded from this site (vendor/abcjs.js), not a CDN  http://127.0.0.1:43793/vendor/abcjs.js
+PASS  engine: abcjs 6.4.4 basic  abcjs-basic v6.4.4
+PASS  map: the notation panel is not shown on the map
+PASS  teams: the notation panel is not shown on Teams
+PASS  idle: staff is an abcjs SVG (clef, five staff lines, noteheads, a ledger line for C4)
+PASS  idle: current chord symbol is C and the three heads read C4 E4 G4 (root, third, fifth)  {"sym":"C","names":["C4","E4","G4"],"roles":["root","third","fifth"]}
+PASS  idle: name chips and caption say C4 root, E4 third, G4 fifth  C4:root* E4:third G4:fifth | C: C4 – E4 – G4 (root – third – fifth).
+PASS  idle: the next chord, G, is in the window and the game says C is first  next=G nowc=C mode=idle
+shot  docs/shots/battle-notation-idle-1440x900.png
+PASS  run: started (floor 1 Novice, 200 bpm so chords change every 1.2 s)
+shot  docs/shots/battle-notation-run-now-1440x900.png
+run: 141 samples; panel states seen: next:C[C4 E4 G4], listen:C[C4 E4 G4], listen:G[G4 B4 D5], listen:Am[A4 C5 E5], listen:F[F4 A4 C5], now:C[C4 E4 G4], now:G[G4 B4 D5], now:Am[A4 C5 E5]
+PASS  run: at least two different chords were shown as the current chord  C, G, Am, F
+PASS  run: the first loop is shown as "Listen" and the party loop as "Now"
+PASS  run: the panel chord symbol matched the game's own big "Now" text on every sample  141 samples, 0 mismatches 
+PASS  run: every chord seen reads the hand-written spelling  C=C4 E4 G4, C=C4 E4 G4, G=G4 B4 D5, Am=A4 C5 E5, F=F4 A4 C5, C=C4 E4 G4, G=G4 B4 D5, Am=A4 C5 E5
+PASS  run: the first chord of the window is always the current one (symbol in bar 1, next chord in bar 2)
+PASS  run: current chord is unmistakable: gold highlight holds its 3 heads and none of the next chord's; next chord is faded  opacity of next bar 0.5
+PASS  layout 1440x900: the panel overlaps nothing (highway, boss scene, keyboard, Start, Now/Next, form)  panel 1001,460 380x277; overlaps: none
+PASS  layout 1440x900: no horizontal scroll, panel on screen, staff inside the panel, chips do not overflow  scrollWidth 1440/1440
+PASS  layout 1440x900: the panel is on the first screen (no scrolling) beside the boss and highway  top 460 bottom 736 of 900
+PASS  chart: custom chords started (Am F#m Bb Eb7 Gb7b5 B)
+shot  docs/shots/battle-notation-sharps-1440x900.png
+shot  docs/shots/battle-notation-flats-1440x900.png
+chart: Am=A4 C5 E5, F#m=F#4 A4 C#5, Bb=Bb4 D5 F5, Eb7=Eb4 G4 Bb4, Gb7b5=Gb4 Bb4 C5, B=B4 D#5 F#5
+PASS  chart: all six chords were shown, each reading the hand-written spelling
+PASS  chart: sharps, flats, minor and the 7th-flat-5 chord match the game's big text on every sample  64 samples, 0 mismatches 
+PASS  layout 390x844: the panel overlaps nothing (highway, boss scene, keyboard, Start, Now/Next, form)  panel 12,988 366x267 (page coords); overlaps: none
+PASS  layout 390x844: no horizontal scroll, panel within the width, staff inside the panel, chips do not overflow  scrollWidth 390/390
+PASS  layout 390x844: staff sits directly under the chord highway (reading order: boss, now, highway, staff, keyboard)  highway bottom 974 staff top 988 keyboard top 1269
+shot  docs/shots/battle-notation-idle-390x844.png
+shot  docs/shots/battle-notation-idle-390x844-full.png
+PASS  run 390x844: started
+shot  docs/shots/battle-notation-run-now-390x844.png
+shot  docs/shots/battle-notation-run-now-390x844-full.png
+PASS  run 390x844: at least two different chords shown as Now, symbol matching the game on every sample  C, G, Am; 63 samples, 0 mismatches
+PASS  run 390x844: still fits, highlight holds the current chord only
+PASS  Master tier (Roman numerals): staff shows the numeral I, no letter names, no chord symbol  {"ann":"I","sym":"","chips":[":root*",":third",":fifth"]}
+PASS  Play-from-memory (ear): the staff is hidden and says so  The staff is hidden on this tier: play the chord from memory.
+PASS  Novice again: the staff is back with C4 E4 G4
+PASS  console: no page errors
+
+31/31 checks passed
