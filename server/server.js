@@ -22,7 +22,7 @@ const TM = globalThis.CC.teams;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');
-const LOGS = path.join(ROOT, 'logs');
+const LOGS = process.env.LOGS_DIR ? path.resolve(process.env.LOGS_DIR) : path.join(ROOT, 'logs');   // LOGS_DIR: tests keep their own board, never the teacher's
 const PORT = process.env.PORT === undefined ? 8080 : +process.env.PORT;
 const HARMONY_MS = 30;          // max spread of part errors for a Harmony chord
 const RESOLVE_MS = +process.env.RESOLVE_MS || 400; // wait after a chord's first report for the other parts
@@ -71,7 +71,7 @@ const server = http.createServer((req, res) => {
 
 // ---------- state ----------
 const clients = new Map();                 // ws -> {party, role, viewer}
-const game = { floor: null, tier: null, judged: 1, winMs: 110, base: 0, boss: { hp: 100, max: 100, dead: false }, chords: new Map(), session: null };
+const game = { floor: null, tier: null, judged: 1, winMs: 110, base: 0, boss: { hp: 100, max: 100, dead: false }, chords: new Map(), session: null, roster: new Map() };
 
 const send = (ws, m) => ws.readyState === 1 && ws.send(JSON.stringify(m));
 const all = m => { for (const ws of clients.keys()) send(ws, m); };
@@ -79,6 +79,19 @@ const toParty = (party, m) => { for (const [ws, c] of clients) if (c.viewer || c
 const players = () => [...clients.values()].filter(c => !c.viewer);
 const partyRoles = party => players().filter(c => c.party === party).map(c => c.role);
 const partyNames = () => [...new Set(players().map(c => c.party))];
+
+// A run's roster: which parts each team has when the teacher loads or starts. It is frozen for the run, so a laptop that drops
+// leaves its part as a miss (not a smaller chord that still counts as made), and one that joins late changes nothing until
+// the next run. A team with no part-playing laptop (a whole-chord laptop judges all three itself) is not in the roster.
+// The shared boss is sized from the same roster: 100 HP per team.
+function arm() {
+  for (const ch of game.chords.values()) clearTimeout(ch.timer);
+  game.chords.clear();
+  game.roster = new Map(partyNames().map(p => [p, partyRoles(p).filter(r => TM.PARTS.includes(r))]).filter(([, r]) => r.length));
+  const hp = 100 * Math.max(1, game.roster.size);
+  game.boss = { hp, max: hp, dead: false };
+  all({ t: 'boss', hp, max: hp, dead: false });
+}
 
 function lobby() {
   const parties = partyNames().map(p => ({ party: p, members: players().filter(c => c.party === p).map(c => ({ role: c.role })) }));
@@ -96,10 +109,12 @@ function log(row) {
 
 // ---------- team chords ----------
 function report(c, m) {
+  const expected = game.roster.get(m.party);
+  if (!expected) return;                                    // not in this run's roster: it joined after the start
   const key = `${m.party}:${m.ev}`;
   let ch = game.chords.get(key);
   if (!ch) {
-    ch = { party: m.party, ev: m.ev, parts: {}, expected: partyRoles(m.party) };
+    ch = { party: m.party, ev: m.ev, parts: {}, expected };
     ch.timer = setTimeout(() => resolve(key), RESOLVE_MS);
     game.chords.set(key, ch);
   }
@@ -149,13 +164,10 @@ wss.on('connection', ws => {
       case 'load': {
         if (!c.viewer) break;
         // m: {floor, tier, judged: number of judged chords in the chart, winMs}
-        const n = Math.max(1, partyNames().length);
         Object.assign(game, { floor: m.floor, tier: m.tier, judged: Math.max(1, m.judged | 0), winMs: m.winMs || 110 });
         game.base = 100 / (0.65 * game.judged);
-        game.boss = { hp: 100 * n, max: 100 * n, dead: false };
-        game.chords.clear();
         all({ t: 'load', floor: m.floor, tier: m.tier, chart: m.chart, seed: m.seed ?? Math.floor(Math.random() * 1e9) });
-        all({ t: 'boss', hp: game.boss.hp, max: game.boss.max, dead: false });
+        arm();                                                     // size the boss now so the projector shows it before the start
         break;
       }
       case 'start': {
@@ -163,6 +175,7 @@ wss.on('connection', ws => {
         const at = Date.now() + (m.lead || 2000);
         const d = new Date();
         game.session = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(m.label || 'class').replace(/[^\w-]/g, '').slice(0, 24) || 'class'}`;
+        arm();                                                     // a repeat with no new load is a fresh fight: fresh roster, chords, boss
         all({ t: 'start', at, bpm: m.bpm, bpc: m.bpc });
         break;
       }
@@ -174,7 +187,10 @@ wss.on('connection', ws => {
       case 'result': {                                             // a team's best on one floor: only the exact team-row shape is kept
         const row = TM.validRow(m.row);
         if (!row || (c.party && row.team !== c.party)) { send(ws, { t: 'rejected', why: 'not a team row' }); break; }
-        board.set(`${row.team}|${row.floor}`, row); saveBoard(); all({ t: 'board', rows: rows() });
+        // Three laptops share a label and each posts its own best: the board keeps the best of them, not whichever posted last.
+        const k = `${row.team}|${row.floor}`, old = board.get(k);
+        if (!old || row.score >= old.score) board.set(k, row);
+        saveBoard(); all({ t: 'board', rows: rows() });
         void pushPodium(row);
         break;
       }
