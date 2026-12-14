@@ -1,0 +1,28 @@
+PASS  map: 12 towns + 12 dungeons + portal drawn as 25 nodes
+PASS  map: Floor 7 is the recommended next fight (portal opens after Floors 1-6)
+PASS  map: all 8 floors listed
+PASS  door: the door to G is shut and asks for D
+PASS  door: a wrong note (C) leaves it shut and says so
+PASS  door: D, F#, A together open it and the party walks to G
+PASS  travel: after the ~2 s walk the team is in G, and the door stays open
+PASS  encore: F is sealed until Floor 7
+PASS  travel: walking back to C needs no new door
+PASS  floor: a finished run was recorded as one team attempt  attempts=11
+PASS  floor: the end screen shows a score and what changed
+PASS  floor: a structured reflection saves (no free text)
+PASS  garota: the 40-bar form is on screen as 40 cells in A/B sections
+PASS  garota: ii–V and resolution colours are drawn
+PASS  art: the scene on screen uses at most 64 distinct colours  scene colours=51
+PASS  teams: leaderboard lists the 3 teams, no Solo, with a formula on screen
+PASS  teams: the leaderboard says it is local
+PASS  teams: an email as a team label is refused
+PASS  teams: a suggested label adds a team
+PASS  teams: Rotate parts moves seat 1 from root to third
+PASS  grade: four criteria, each with a level or "Not enough evidence"
+PASS  grade: Accept proposal records the teacher decision for C only
+PASS  grade: a team with one run shows "Not enough evidence" and cannot be accepted
+PASS  privacy: no email, name or ID field anywhere in localStorage
+PASS  privacy: the page URL holds no team data
+PASS  page: no uncaught errors or console errors
+
+26 of 26 browser checks passed

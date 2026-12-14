@@ -4,202 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chord Crew</title>
-<meta name="claude:search" content="An 8-bit dungeon-crawl rhythm game for music class with a dungeon map of seven floors, difficulty tiers, riddle-door quiz questions and class powers. A pixel-art adventuring party, a dwarf fighter, an elf wizard and a halfling cleric, plays the root, third and fifth of each chord on the beat to fight a boss whose heads are the chords of the progression, with a Dungeon Master narrating. Chiptune sound, retro window UI, computer-keyboard, MIDI or on-screen piano input. Like Guitar Hero crossed with a classic Dungeons and Dragons RPG.">
+<meta name="description" content="A 16-bit dungeon rhythm game for music class. Walk the circle of fifths, open each door with its dominant chord, and play the root, third or fifth of every chord on the beat to defeat the boss.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#000;--win:#000;--ink:#FFF1E8;--mute:#83769C;--root:#FF004D;--third:#29ADFF;--fifth:#FFEC27;--all:#FFF1E8;--rc:var(--root);--px:"Press Start 2P",monospace;--vt:VT323,monospace}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.25 var(--vt);overflow-x:clip}
-h1,h2{font-family:var(--px);font-weight:400;line-height:1.3;margin:0}
-.band{padding-inline:max(3vw,16px);max-width:1240px;margin:0 auto}
-.win{background:var(--win);border:4px solid var(--ink);box-shadow:0 0 0 4px #000,inset 0 0 0 2px #000;padding:12px 14px}
-button,select,input{font:inherit;color:inherit}
-button{min-height:44px;border:4px solid #000;background:#5F574F;color:#FFF1E8;padding:0 14px;font:12px/1 var(--px);cursor:pointer;box-shadow:inset -4px -4px 0 rgba(0,0,0,.35),inset 4px 4px 0 rgba(255,255,255,.25),0 0 0 2px #FFF1E8}
-button:active{box-shadow:inset 4px 4px 0 rgba(0,0,0,.35),0 0 0 2px #FFF1E8;transform:translate(2px,2px)}
-button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within{outline:4px solid var(--fifth);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<style>
-header{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding-block:18px 14px}
-header h1{font-size:clamp(20px,3.4vw,32px);text-shadow:4px 4px 0 var(--rc)}
-.roles{display:flex;flex-wrap:wrap;gap:10px}
-.roles label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:4px solid #000;box-shadow:0 0 0 2px #5F574F;background:#1D2B53;font:11px/1 var(--px);cursor:pointer}
-.roles input{position:absolute;opacity:0;width:1px;height:1px}
-.roles i{width:12px;height:12px;background:var(--c)}
-.roles label:has(input:checked){background:var(--c);color:#000;box-shadow:0 0 0 2px #FFF1E8}
-.roles label:has(input:checked) i{background:#000}
-.acts{display:flex;gap:12px;flex-wrap:wrap}
-#go{background:var(--rc);color:#000;min-width:110px}
-</style>
-<header class="band">
+<header class="top band">
   <h1>Chord Crew</h1>
-  <div class="roles" role="radiogroup" aria-label="Your part">
-    <label style="--c:var(--root)"><input type="radio" name="role" id="role-root" value="root"><i></i>Root</label>
-    <label style="--c:var(--third)"><input type="radio" name="role" id="role-third" value="third"><i></i>Third</label>
-    <label style="--c:var(--fifth)"><input type="radio" name="role" id="role-fifth" value="fifth"><i></i>Fifth</label>
-    <label style="--c:var(--all)"><input type="radio" name="role" id="role-all" value="all"><i></i>Whole</label>
-  </div>
-  <div class="acts">
-    <button id="go">Start</button>
-    <button id="boss">Harder</button>
+  <nav class="tabs" aria-label="Screens">
+    <button data-view="map" aria-pressed="true">Map</button>
+    <button data-view="play" aria-pressed="false">Play</button>
+    <button data-view="teams" aria-pressed="false">Teams</button>
+  </nav>
+  <div class="who">
+    <label class="sel">Team <select id="team" aria-label="Team"></select></label>
+    <label class="sel" id="seatw" hidden>Seat <select id="seat" aria-label="Seat on this laptop"></select></label>
+    <div class="roles" role="radiogroup" aria-label="Your part">
+      <label style="--c:var(--root)"><input type="radio" name="role" id="role-root" value="root"><i></i>Root</label>
+      <label style="--c:var(--third)"><input type="radio" name="role" id="role-third" value="third"><i></i>Third</label>
+      <label style="--c:var(--fifth)"><input type="radio" name="role" id="role-fifth" value="fifth"><i></i>Fifth</label>
+      <label style="--c:var(--all)"><input type="radio" name="role" id="role-all" value="all"><i></i>Whole</label>
+    </div>
   </div>
 </header>
 
-<style>
-.mapw{margin-bottom:22px;padding:10px 12px}
-.mapw h2{font-size:12px;color:#FFEC27;margin:2px 0 10px}
-.map{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px}
-.fl{flex:0 0 min(78%,232px);scroll-snap-align:start;background:#1D2B53;border:3px solid #5F574F;padding:10px;display:flex;flex-direction:column;gap:4px}
-.fl.cur{border-color:#FFEC27;box-shadow:0 0 0 3px #000,0 0 0 5px #FFEC27}
-.fl small{font:9px/1.4 var(--px);color:#83769C}
-.fl b{font:11px/1.5 var(--px);font-weight:400;color:var(--fc,#FFF1E8)}
-.fl span{color:#C2C3C7;font-size:19px;line-height:1.1}
-.fl .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-.fl .tiers button{font-size:7px;padding:0 2px;min-height:40px;line-height:1.5}
-.fl .tiers button.on{background:#FFEC27;color:#000}
-.fl .tiers button.done::after{content:"";display:block;width:8px;height:8px;margin:3px auto 0;background:#00E436;box-shadow:0 0 0 2px #000}
-.fl.lock{opacity:.5}.fl.lock b{color:#5F574F}
-.fl button:disabled{cursor:not-allowed}
-</style>
-<section class="band"><div class="win mapw"><h2>Dungeon map</h2><div class="map" id="map"></div></div></section>
-
-<style>
-.scene{position:relative}
-#scn{display:block;width:100%;height:auto;image-rendering:pixelated;border:4px solid #FFF1E8;box-shadow:0 0 0 4px #000}
-.sp,#bossg,.head{transform-box:fill-box;transform-origin:50% 100%}
-.bob{animation:bob var(--beat,.75s) steps(1) infinite}
-@keyframes bob{50%{transform:translateY(-1px)}}
-.sp.hop{animation:hop .3s steps(3)}
-@keyframes hop{50%{transform:translateY(-6px)}}
-.sp.hurt,.head.ow{animation:blink .45s steps(1)}
-@keyframes blink{0%,50%{opacity:0}25%,75%{opacity:1}}
-.head.cur{transform:translateY(-3px)}.head.cur image,.head.cur rect{}
-.head.bite{animation:bite .4s steps(2)}
-@keyframes bite{50%{transform:translate(-10px,4px)}}
-#bossg.dead{animation:die 1.6s steps(8) forwards}
-@keyframes die{0%{opacity:1}20%{opacity:0}30%{opacity:1}45%{opacity:0}55%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
-.mate{opacity:.45}
-.fa{animation:fl .5s steps(1) infinite}.fb{animation:fl .5s steps(1) infinite reverse}
-@keyframes fl{50%{opacity:0}}
-.arw{animation:fl .8s steps(1) infinite}
-#scn text{font-family:var(--px)}
-.hl{font-size:6px;fill:#FFF1E8;stroke:#000;stroke-width:2px;paint-order:stroke;text-anchor:middle}
-.cur .hl{fill:#FFEC27}
-.tag{font-size:4px;fill:#C2C3C7;text-anchor:middle}
-.dmg{font-size:6px;stroke:#000;stroke-width:2px;paint-order:stroke;text-anchor:middle}
-.bub{position:absolute;max-width:40%;background:#000;color:#FFF1E8;border:3px solid #FFF1E8;padding:6px 9px;font:11px/1.6 var(--px);pointer-events:none;opacity:0}
-.bub.show{opacity:1}
-#bb{left:34%;top:30%;max-width:30%}#hb{left:3%;top:42%;max-width:34%}
-.dlg{margin-top:14px;display:flex;gap:14px;align-items:flex-end}
-.dlg[hidden]{display:none}
-.dlg div{flex:1}
-.dlg b{display:block;color:var(--bc,#FFEC27);font:12px/1.4 var(--px);font-weight:400;margin-bottom:6px}
-.dlg p{margin:0;font:13px/1.9 var(--px);min-height:3.8em}
-.dlg button{flex:none;background:#FFEC27;color:#000}
-@media(max-width:640px){.bub{font-size:8px;max-width:56%}.dlg p{font-size:11px}}
-</style>
-<section class="band scene">
-<svg id="scn" viewBox="0 0 200 84" shape-rendering="crispEdges" role="img" aria-label="Your adventuring party in a dungeon facing the boss">
-<defs>
- <pattern id="br" width="12" height="6" patternUnits="userSpaceOnUse">
-  <rect class="ew" width="12" height="6" fill="#1D2B53"/><rect width="12" height="1" fill="#000"/><rect y="3" width="12" height="1" fill="#000"/>
-  <rect width="1" height="3" fill="#000"/><rect x="6" y="3" width="1" height="3" fill="#000"/>
-  <rect class="eh" x="1" y="1" width="3" height="1" fill="#5F574F"/><rect class="eh" x="8" y="4" width="2" height="1" fill="#5F574F"/>
- </pattern>
- <pattern id="fl" width="16" height="7" patternUnits="userSpaceOnUse">
-  <rect class="ef" width="16" height="7" fill="#5F574F"/><rect width="16" height="1" fill="#000"/><rect width="1" height="7" fill="#000"/>
-  <rect class="efh" x="1" y="1" width="6" height="1" fill="#83769C"/><rect x="9" y="4" width="3" height="1" fill="#000" opacity=".4"/>
- </pattern>
-</defs>
-<rect width="200" height="70" fill="url(#br)"/>
-<path d="M126,70V44h2v-4h3v-3h3v-2h5v-1h26v1h5v2h3v3h3v4h2V70Z" fill="#000"/>
-<path class="eh" d="M124,70V44h2v-4h3v-3h3v-2h5v-1h2v1h-2v2h-5v3h-3v4h-3v26Z" fill="#83769C"/>
-<g transform="translate(-62,0)"><rect x="104" y="0" width="12" height="26" fill="#7E2553"/><path d="M104,26h12l-6,5Z" fill="#7E2553"/>
-<rect x="105" y="0" width="1" height="26" fill="#FF77A8"/>
-<path d="M111,7h2v1h1v1h-1v-1h-1v7h-3v-2h2Z" fill="#FFEC27"/></g>
-<g id="torches"></g>
-<rect y="0" width="200" height="3" fill="#000" opacity=".6"/><rect y="3" width="200" height="3" fill="#000" opacity=".3"/>
-<rect y="70" width="200" height="14" fill="url(#fl)"/>
-<rect class="efh" y="70" width="200" height="1" fill="#C2C3C7"/>
-<g id="party"></g>
-<g id="bossg"></g>
-<g id="fx"></g>
-<text id="bname" x="196" y="7" style="font-size:4.5px;text-anchor:end" fill="#FFF1E8"></text>
-<rect x="120" y="9" width="77" height="5" fill="#000"/><rect x="121" y="10" width="75" height="3" fill="#1D2B53"/>
-<rect id="hpbar" x="121" y="10" width="75" height="3" fill="#FF004D"/>
-</svg>
-<div class="bub" id="bb"></div>
-<div class="bub" id="hb"></div>
-<div class="dlg win" id="dlg"><div><b id="dn"></b><p id="dt"></p></div><button id="dnext">Next</button></div>
-</section>
-
-<style>
-.stage{position:relative;margin-top:22px}
-#hw{display:block;width:100%;height:clamp(150px,24vh,240px);image-rendering:pixelated;background:#000;border:4px solid #FFF1E8;box-shadow:0 0 0 4px #000}
-#fb{position:absolute;left:0;right:0;top:-6px;text-align:center;font:14px/1.2 var(--px);text-shadow:3px 3px 0 #000;pointer-events:none}
-.now{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:22px}
-.now small{display:block;color:var(--mute);font:10px/1.6 var(--px)}
-#tgt{font:clamp(22px,4vw,34px)/1.3 var(--px);color:var(--rc);margin:4px 0}
-#tgt2{color:#C2C3C7}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
-.stats b{display:block;font:14px/1.5 var(--px);font-weight:400}
-.seg{display:inline-block;width:16px;height:14px;margin:4px 6px 0 0;background:#1D2B53;box-shadow:0 0 0 2px #000,0 0 0 4px #5F574F}.seg.on{background:var(--rc)}
-#pw em{font:10px/1.4 var(--px);font-style:normal;color:#FFEC27;margin-left:6px}
-@media(max-width:600px){.now{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band stage">
-  <canvas id="hw" aria-label="Chord highway"></canvas>
-  <div id="fb"></div>
-  <div class="now">
-    <div class="win" aria-live="polite"><small id="tgtl">Next</small><div id="tgt">Press Start</div><div id="tgt2">Pick your part above. Space starts and stops.</div></div>
-    <div class="win stats">
-      <div><small>Hits</small><b id="st-made">0 / 0</b></div>
-      <div><small>Crits</small><b id="st-tight">0</b></div>
-      <div><small>Timing</small><b id="st-avg">–</b></div>
-      <div><small>Combo</small><b id="st-streak">0</b></div>
-      <div style="grid-column:1/-1"><small id="pwl">Power</small><b id="pw"></b></div>
+<!-- ============ MAP ============ -->
+<main>
+<section id="v-map" class="band">
+  <div class="mapgrid">
+    <div class="win mapwin">
+      <svg id="wm" viewBox="0 0 240 240" role="group" aria-label="Circle of fifths world map. Twelve keys; each has a town on the rim and a minor-key dungeon inside."></svg>
+      <div class="wmleg" aria-hidden="true">
+        <span><i style="background:var(--gold3)"></i>Your team</span><span><i style="background:var(--moss3)"></i>Next fight</span><span><i style="background:var(--ink0);box-shadow:0 0 0 2px var(--rose3)"></i>Sealed</span><span><i style="background:var(--b4)"></i>Selected</span>
+      </div>
+      <p class="note" id="wmmsg" role="status" aria-live="polite" style="margin-top:8px;text-align:center"></p>
     </div>
+    <aside class="side">
+      <div class="win fcard" id="card" aria-live="polite"></div>
+      <div class="win"><h2>All floors</h2><div class="fl" id="flist"></div></div>
+      <div class="win" id="topteams"></div>
+    </aside>
   </div>
 </section>
 
-<style>
-.kb{position:relative;height:150px;margin-top:22px;user-select:none;touch-action:none;border:4px solid #000;box-shadow:0 0 0 4px #FFF1E8}
-.kb div{position:absolute;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding-bottom:10px;font:11px/1 var(--px);cursor:pointer}
-.kb .w{top:0;background:#FFF1E8;color:#000;border-right:4px solid #000;box-shadow:inset 0 -8px 0 #C2C3C7}
-.kb .b{top:0;height:60%;background:#000;color:#FFF1E8;z-index:2;border:4px solid #000;box-shadow:inset 0 -6px 0 #5F574F,inset 4px 0 0 #1D2B53;font-size:9px}
-.kb small{font:9px/1 var(--px);opacity:.7}
-.kb .on{background:var(--hl)!important;color:#000!important}
-.kb .hit{box-shadow:inset 0 8px 0 rgba(0,0,0,.35)!important}
-</style>
-<section class="band">
-  <div class="kb" id="kb" aria-label="On-screen keyboard"></div>
-</section>
-
-<style>
-.set{margin-block:26px}
-.set summary{cursor:pointer;font:13px/1 var(--px);min-height:44px;display:flex;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:10px}
-.grid label{display:flex;flex-direction:column;gap:4px;color:#C2C3C7}
-.grid select,.grid input[type=text],.grid input[type=number]{min-height:44px;border:3px solid #FFF1E8;background:#1D2B53;padding:0 10px;font:22px var(--vt);border-radius:0}
-.grid .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);min-height:44px}
-.grid .chk input{width:22px;height:22px;accent-color:var(--rc)}
-.wide{grid-column:1/-1}
-#err{color:var(--root)}
-.note{color:#C2C3C7;max-width:70ch;margin:0}
-</style>
-<section class="band">
-  <details class="set win" id="setbox">
+<!-- ============ PLAY ============ -->
+<section id="v-play" class="band" hidden>
+  <div class="bar" style="margin-bottom:10px">
+    <div class="acts"><button id="back" class="alt">Map</button><button id="go" class="go">Start</button><button id="boss">Harder</button></div>
+    <div class="fhead" id="fhead"></div>
+  </div>
+  <div class="play">
+    <div class="lcol">
+      <div class="win stagewin" style="order:1">
+        <div class="bosshud"><b id="bn"></b><div class="hp" aria-hidden="true"><i id="hpb"></i></div></div>
+        <div class="scene" id="scene"><canvas id="scn" role="img" aria-label="The party faces the boss"></canvas><div class="crt"></div><div class="bub" id="bb"></div><div class="bub" id="hb"></div></div>
+        <div class="dlg" id="dlg"><div><b id="dn"></b><p id="dt"></p></div><button id="dnext" class="go">Next</button></div>
+      </div>
+      <div class="stage" style="order:3"><canvas id="hw" aria-label="Chord highway"></canvas><div id="fb"></div></div>
+      <div class="kb" id="kb" style="order:4" aria-label="On-screen keyboard"></div>
+    </div>
+    <div class="hud">
+      <div class="hudrow" style="order:2">
+        <div class="win now" aria-live="polite"><div class="lab" id="nowl">Now</div><div class="nowc" id="nowc">–</div><div class="nowd" id="nowd">Pick your part above. Space starts and stops.</div></div>
+        <div class="win"><div class="lab dim" style="font:9px/1 var(--px)">Next</div><div class="nextc" id="nextc">–</div></div>
+      </div>
+      <div class="win stats" style="order:5">
+        <div><small>Chords hit</small><b id="st-made">0 / 0</b></div>
+        <div><small>Crits</small><b id="st-tight">0</b></div>
+        <div><small>Timing</small><b id="st-avg">–</b></div>
+        <div><small>Combo</small><b id="st-streak">0</b></div>
+        <div style="grid-column:1/-1"><small id="pwl">Power</small><b id="pw"></b></div>
+      </div>
+      <div class="win" style="order:6"><h3 id="formh">The form</h3><div class="form" id="form"></div><div class="formleg" id="formleg"></div></div>
+    </div>
+  </div>
+  <details class="set win" id="setbox" style="margin-top:14px">
     <summary>Dungeon Master settings</summary>
     <div class="grid">
       <label>Quest (progression)<select id="preset"></select></label>
       <label>Key (for Roman numerals)<input type="text" id="key" value="C" spellcheck="false"></label>
-      <label class="wide">Chords, separated by spaces (triads: C, Am, Bdim, Eb, F#m)<input type="text" id="chords" value="C G Am F" spellcheck="false"></label>
+      <label class="wide">Chords, separated by spaces (triads: C, Am, Bdim, Eb, F#m; 7ths work too: Fmaj7, G7, Gm7)<input type="text" id="chords" value="C G Am F" spellcheck="false"></label>
       <label>Tempo (bpm)<input type="number" id="bpm" min="40" max="220" value="80"></label>
       <label>Beats per chord<select id="bpc"><option value="4">4 (one per bar)</option><option value="2">2</option><option value="1">1</option></select></label>
       <label>Times through<input type="number" id="loops" min="1" max="12" value="4"></label>
@@ -210,670 +97,139 @@ header h1{font-size:clamp(20px,3.4vw,32px);text-shadow:4px 4px 0 var(--rc)}
       <label class="chk"><input type="checkbox" id="bots">Play my teammates' notes on this laptop</label>
       <label class="chk"><input type="checkbox" id="drums">Drums on this laptop</label>
       <label class="chk"><input type="checkbox" id="riddles">Riddle doors (quiz) before each boss</label>
-      <label class="chk"><input type="checkbox" id="unlock">Unlock every floor (teacher)</label>
+      <label class="chk"><input type="checkbox" id="unlock">Unlock every floor and door (teacher)</label>
+      <label class="chk"><input type="checkbox" id="crt">Scanlines and vignette</label>
       <label>Latency offset (ms)<input type="number" id="calib" min="-50" max="300" value="0"></label>
-      <div class="acts" style="align-self:end"><button id="calbtn">Calibrate</button><button id="midibtn">Connect MIDI</button></div>
+      <div class="acts" style="align-self:end"><button id="calbtn" class="alt">Calibrate</button><button id="midibtn" class="alt">Connect MIDI</button></div>
       <p class="wide note" id="midist">Computer keys: A W S E D F T G Y H U J K play C up to the next C.</p>
       <p class="wide" id="err"></p>
-      <p class="wide note">Party setup: give the three laptops the same settings and different parts, turn drums off on two of them, and choose "On the clock" so they start together. Playing alone? Tick "Play my teammates' notes" to hear the full chord. Tight hits are crits and deal extra damage.</p>
+      <p class="wide note">Team setup: give the three laptops the same settings and different parts, turn drums off on two of them, and choose "On the clock" so they start together. Playing alone? Tick "Play my teammates' notes" to hear the full chord. Tight hits are crits and deal extra damage.</p>
     </div>
   </details>
 </section>
 
-<style>
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px;z-index:9}
-.ov.show{display:grid}
-.ov .win{max-width:560px;width:100%}
-.ov h2{font-size:16px;margin-bottom:12px;color:#FFEC27}
-.big{font:18px/1.4 var(--px);color:var(--rc);margin-bottom:8px}
-.ov .acts{margin-top:16px}
-#tap{width:100%;min-height:110px;font-size:20px;margin-top:12px}
-</style>
+<!-- ============ TEAMS ============ -->
+<section id="v-teams" class="band" hidden>
+  <div class="tview">
+    <div class="win">
+      <h2>Teams</h2>
+      <p class="note">A team is a label, like Team 1 or Red. Never type a student's name, email or ID: this game keeps no personal data, and the leaderboard shows teams only.</p>
+      <div class="addrow" style="margin-top:10px"><input type="text" id="tadd" maxlength="16" placeholder="Team 1" aria-label="New team label" spellcheck="false"><button id="taddbtn" class="go">Add team</button></div>
+      <p class="warn" id="terr" role="alert"></p>
+      <div class="chips" id="tsug" aria-label="Suggested labels"></div>
+      <div id="tlist"></div>
+    </div>
+    <div class="win">
+      <h2>Leaderboard</h2>
+      <p class="note" id="lbnote"></p>
+      <div class="scroll"><table class="board" id="lb"></table></div>
+      <p class="note dim" id="lbf" style="margin-top:10px"></p>
+    </div>
+    <div class="win full">
+      <h2>Grade proposal</h2>
+      <div class="banner">Provisional. These are proposals from gameplay evidence, with their reasons. They are not grades. You accept each one or type your own level. Nothing is written to Toddle or any gradebook.</div>
+      <div class="addrow"><label class="sel" style="display:flex;gap:8px;align-items:center;font:9px/1 var(--px)">Team <select id="gsel" aria-label="Team to review"></select></label></div>
+      <div class="crits" id="gcard" style="margin-top:12px"></div>
+    </div>
+    <div class="win">
+      <h2>Class server</h2>
+      <p class="note">Optional. Each laptop still judges its own notes; the server only combines results and shares a start. This is a <b>server clock</b>, not Ableton Link.</p>
+      <div class="addrow" style="margin-top:10px"><input type="text" id="srvurl" placeholder="ws://192.168.1.20:8080" aria-label="Server address" spellcheck="false"><button id="srvgo" class="alt">Connect</button></div>
+      <label class="chk" style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="srvview" style="width:22px;height:22px;accent-color:var(--gold3)"> This is the teacher's laptop (shows results, never plays)</label>
+      <p id="srvst" class="note" role="status" style="margin-top:8px">Not connected. Solo and team play work without a server.</p>
+      <div class="acts" id="srvhost" style="margin-top:10px" hidden><button id="srvload" class="alt sm">Load this floor for everyone</button><button id="srvstart" class="go sm">Start together</button></div>
+    </div>
+    <div class="win">
+      <h2>Teacher</h2>
+      <label class="chk" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="unlock2" style="width:22px;height:22px;accent-color:var(--gold3)"> Unlock every floor and door</label>
+      <p class="note" style="margin-top:6px">Opens all eight floors and skips the door gates, for a lesson that needs a specific floor.</p>
+      <div class="acts" style="margin-top:12px"><button id="exportbtn" class="alt sm">Download team data</button><button id="wipebtn" class="bad sm">Clear all team data</button></div>
+      <p class="note" id="tmsg" role="status" style="margin-top:8px"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="ov" id="door" role="dialog" aria-modal="true" aria-labelledby="doorh">
+  <div class="win">
+    <h2 id="doorh">The door is shut</h2>
+    <div class="doorbox">
+      <canvas id="doorc" width="72" height="88" aria-hidden="true"></canvas>
+      <div style="flex:1;min-width:200px">
+        <p id="doort"></p>
+        <div class="slots" id="doors" aria-label="Notes of the door chord"></div>
+        <p id="doorf" role="status" aria-live="polite" class="note"></p>
+      </div>
+    </div>
+    <div class="kb mini" id="kb2" aria-label="Keyboard for the door"></div>
+    <div class="acts"><button id="doorhint" class="alt">Show the notes</button><button id="doorstay" class="alt">Stay here</button></div>
+  </div>
+</div>
+
+<div class="ov" id="best" role="dialog" aria-modal="true" aria-labelledby="besth">
+  <div class="win">
+    <h2 id="besth">Boss file</h2>
+    <canvas id="bestc" width="120" height="96" style="width:240px;height:192px;image-rendering:pixelated;float:right;margin:0 0 8px 12px" aria-hidden="true"></canvas>
+    <p id="bestw"></p><p id="bestl" class="note"></p>
+    <h3 style="margin-top:14px" id="bestqh">One question</h3>
+    <p id="bestq"></p><div class="opts" id="bestopts"></div><p id="bestfb" role="status"></p>
+    <p class="note dim">Your teacher picks the listening example for this boss.</p>
+    <div class="acts"><button id="bestclose" class="go">Close</button></div>
+  </div>
+</div>
+
 <div class="ov" id="end" role="dialog" aria-modal="true" aria-labelledby="endh">
   <div class="win">
     <h2 id="endh">Quest complete</h2>
     <div class="big" id="endpct"></div>
     <p id="endtxt"></p>
-    <p id="unl" style="color:#00E436" hidden></p>
-    <p><span style="color:#FFEC27">Exit ticket:</span> <span id="ticket"></span></p>
+    <p id="unl" style="color:var(--moss3)" hidden></p>
+    <ul class="changes" id="endchg"></ul>
+    <details id="graphd" style="margin:10px 0"><summary class="note" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Attempt graph: how this floor has gone</summary><div class="graph" id="graph"></div><p class="note" id="graphnote"></p></details>
+    <p><span style="color:var(--gold3)">Exit ticket:</span> <span id="ticket"></span></p>
     <p id="ans" class="note" hidden></p>
-    <p><span style="color:#29ADFF">Reflect:</span> <span id="refl"></span></p>
-    <div class="acts"><button id="reveal">Answer</button><button id="again">Again</button><button id="endnext" hidden>Next floor</button><button id="endboss">Harder</button><button id="close">Close</button></div>
+    <h3 style="margin-top:12px">What changed since last time?</h3>
+    <div class="chips" id="rch" data-k="change"></div>
+    <h3>Which chord was hardest?</h3>
+    <div class="chips" id="rhard" data-k="hard"></div>
+    <h3>Next time we will…</h3>
+    <div class="chips" id="rplan" data-k="plan"></div>
+    <p><span style="color:var(--b4)">Talk about it:</span> <span id="refl"></span></p>
+    <p class="note" id="rsaved" role="status"></p>
+    <div class="acts"><button id="reveal" class="alt">Answer</button><button id="rsave" class="alt">Save reflection</button><button id="again" class="go">Again</button><button id="endnext" hidden>Next floor</button><button id="endmap" class="alt">Map</button><button id="endboss">Harder</button><button id="close" class="alt">Close</button></div>
   </div>
 </div>
-<style>
-.opts{display:grid;gap:10px;margin-top:12px}
-.opts button{text-align:left;font-size:11px;line-height:1.6;min-height:48px;padding:6px 12px}
-.opts button.ok{background:#00E436;color:#000}.opts button.bad{background:#FF004D;color:#000}
-#rq{font:13px/1.8 var(--px)}
-</style>
+
 <div class="ov" id="rid" role="dialog" aria-modal="true" aria-labelledby="ridh">
   <div class="win">
     <h2 id="ridh">Riddle door</h2>
     <p id="rq"></p>
     <div class="opts" id="ropts"></div>
     <p id="rfb"></p>
-    <div class="acts"><button id="rgo" hidden>Continue</button><button id="rskip">Skip to the fight</button></div>
+    <div class="acts"><button id="rgo" class="go" hidden>Continue</button><button id="rskip" class="alt">Skip to the fight</button></div>
   </div>
 </div>
+
 <div class="ov" id="cal" role="dialog" aria-modal="true" aria-labelledby="calh">
   <div class="win">
     <h2 id="calh">Calibrate timing</h2>
     <p>You'll hear 10 clicks. Tap any key, or the big button, exactly with each click. This measures how late this laptop's speakers and keys are.</p>
     <button id="tap">Tap</button>
     <p id="calres" class="note"></p>
-    <div class="acts"><button id="calgo">Start clicks</button><button id="calclose">Done</button></div>
+    <div class="acts"><button id="calgo" class="go">Start clicks</button><button id="calclose" class="alt">Done</button></div>
   </div>
 </div>
 
-<script>
-{
-const $=id=>document.getElementById(id);
-const LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],KEYS='awsedftgyhujk';
-const PCN=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const ROLES={root:{n:'root',c:'#FF004D',i:0},third:{n:'third',c:'#29ADFF',i:1},fifth:{n:'fifth',c:'#FFEC27',i:2},all:{n:'whole chord',c:'#FFF1E8'}};
-const PRE=[
- {n:'The Four-Chord Hydra: I–V–vi–IV',k:'C',c:'C G Am F'},
- {n:'The Doo-wop Wraith: I–vi–IV–V',k:'C',c:'C Am F G'},
- {n:'The Canon Golem: Pachelbel',k:'C',c:'C G Am Em F C F G'},
- {n:'The Twelve-Bar Golem: blues',k:'C',c:'C C C C F F C C G F C G'},
- {n:'The Andalusian Naga: i–VII–VI–V',k:'Am',c:'Am G F E'},
- {n:'The Minor Mothkin: i–iv–V–i',k:'Am',c:'Am Dm E Am'},
- {n:'The Giant Steps Dragon: Coltrane changes',k:'B',c:'B D G Bb Eb Eb Am D G Bb Eb F# B B Fm Bb Eb Eb Am D G G C#m F# B B Fm Bb Eb Eb C#m F#'},
- {n:'The Mimic: your own chords',k:'',c:''}];
-const WIN={wide:.15,normal:.11,tight:.07};
-
-// ---------- theory ----------
-function chord(sym){
-  const m=/^([A-Ga-g])([#b♯♭]?)(.*)$/.exec(sym.trim());if(!m)return null;
-  const li=LET.indexOf(m[1].toUpperCase()),a=m[2].replace('♯','#').replace('♭','b');
-  const pc=(NAT[li]+(a==='#'?1:a==='b'?-1:0)+12)%12,r=m[3];
-  let q='maj';
-  if(/^(dim|°|o)/.test(r))q='dim';else if(/^(aug|\+)/.test(r))q='aug';else if(/^(min|m(?!aj)|-)/.test(r))q='min';
-  const iv={maj:[4,7],min:[3,7],dim:[3,6],aug:[4,8]}[q],rn=LET[li]+a;
-  const sp=(st,se)=>{const l=(li+st)%7,t=(pc+se)%12,d=((t-NAT[l])%12+18)%12-6;return{n:LET[l]+(d>0?'#'.repeat(d):'b'.repeat(-d)),pc:t}};
-  return{sym:rn+{maj:'',min:'m',dim:'dim',aug:'+'}[q],q,li,pc,parts:[{n:rn,pc},sp(2,iv[0]),sp(4,iv[1])]};
-}
-function roman(c,key){
-  const k=chord(key||'C');if(!k)return'?';
-  const minor=k.q==='min',deg=(c.li-k.li+7)%7,sc=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
-  const d=((c.pc-(k.pc+sc[deg]))%12+18)%12-6;
-  let n=['I','II','III','IV','V','VI','VII'][deg];
-  if(c.q==='min'||c.q==='dim')n=n.toLowerCase();
-  return(d>0?'#'.repeat(d):'b'.repeat(-d))+n+(c.q==='dim'?'°':c.q==='aug'?'+':'');
-}
-
-// ---------- settings ----------
-const S={riddles:true,tier:0,unlock:false,preset:0,key:'C',chords:'C G Am F',bpm:80,bpc:4,loops:4,disp:'notes',win:'normal',sync:'now',listen:true,bots:false,drums:true,calib:0,role:'root'};
-try{Object.assign(S,JSON.parse(localStorage.getItem('chordcrew.v1')||'{}'))}catch(e){}
-if(!ROLES[S.role])S.role='root';if(!PRE[S.preset])S.preset=0;
-const save=()=>{try{localStorage.setItem('chordcrew.v1',JSON.stringify(S))}catch(e){}};
-$('preset').innerHTML=PRE.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');
-const F=['preset','key','chords','bpm','bpc','loops','disp','win','sync','calib'],C=['listen','bots','drums','unlock','riddles'];
-function toUI(){F.forEach(f=>$(f).value=S[f]);C.forEach(f=>$(f).checked=S[f]);$('role-'+S.role).checked=true;paint()}
-function fromUI(){
-  F.forEach(f=>S[f]=$(f).value);C.forEach(f=>S[f]=$(f).checked);
-  S.bpm=Math.min(220,Math.max(40,+S.bpm||80));S.bpc=+S.bpc;S.loops=Math.min(12,Math.max(1,+S.loops||4));S.calib=+S.calib||0;S.preset=+S.preset;
-  save();paint();prev=null;scBeat();if(!G.on&&!$('end').classList.contains('show'))scIdle();drawMap();
-}
-function paint(){document.documentElement.style.setProperty('--rc',ROLES[S.role].c);drawKeys();scRole()}
-$('preset').addEventListener('change',()=>{const p=PRE[+$('preset').value];if(p.c){$('chords').value=p.c;$('key').value=p.k}fromUI()});
-F.filter(f=>f!=='preset').forEach(f=>$(f).addEventListener('change',fromUI));
-C.forEach(f=>$(f).addEventListener('change',fromUI));
-document.querySelectorAll('input[name=role]').forEach(r=>r.addEventListener('change',()=>{S.role=r.value;save();paint();prev=null;if(typeof powerUI==='function')powerUI()}));
-function parsed(){
-  const syms=S.chords.trim().split(/[\s,|]+/).filter(Boolean),out=[],bad=[];
-  syms.forEach(s=>{const c=chord(s);c?out.push(c):bad.push(s)});
-  if(!chord(S.key||'C'))bad.push('key '+S.key);
-  $('err').textContent=bad.length?'Not understood: '+bad.join(', '):(!out.length?'Type at least one chord.':'');
-  const st=STG[stageIdx()];
-  out.forEach(c=>{const ci=st.keyOf&&st.keyOf[c.sym];c.rom=ci!=null?st.centers[ci]+':'+roman(c,st.centers[ci]):roman(c,S.key)});
-  return bad.length||!out.length?null:out;
-}
-
-// ---------- chiptune audio ----------
-let ac,master,nb;
-function audio(){
-  if(!ac){
-    ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-    const comp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.7;master.connect(comp);comp.connect(ac.destination);
-    nb=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  }
-  if(ac.state==='suspended')ac.resume();
-  return ac;
-}
-const mtof=m=>440*2**((m-69)/12);
-function tone(m,t,dur,vol){
-  const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
-  o.type=m<57?'triangle':'square';o.frequency.value=mtof(m);
-  f.type='lowpass';f.frequency.value=m<57?6000:3400;
-  o.connect(f);f.connect(g);g.connect(master);
-  const v=m<57?vol*1.6:vol*.5,hold=Math.max(.2,dur-.04);
-  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v*.7,t+.06);g.gain.setValueAtTime(v*.7,t+hold);g.gain.linearRampToValueAtTime(0,t+hold+.04);
-  o.start(t);o.stop(t+hold+.06);
-}
-function osc(t,f0,f1,dur,vol,type='square'){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur*.5);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
-function noise(t,dur,type,fr,vol){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type=type;f.frequency.value=fr;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02)}
-const kick=t=>osc(t,180,40,.2,.9,'triangle'),snare=t=>noise(t,.14,'highpass',1200,.5),hat=(t,v)=>noise(t,.03,'highpass',8000,v),click=(t,hi)=>osc(t,hi?1760:880,0,.05,.25);
-const voice=(p,i)=>(i===0?48:60)+p.pc;
-
-// ---------- pixel art ----------
-const PAL={k:'#000000',n:'#1D2B53',p:'#7E2553',g:'#008751',b:'#AB5236',d:'#5F574F',l:'#C2C3C7',w:'#FFF1E8',r:'#FF004D',o:'#FFA300',y:'#FFEC27',e:'#00E436',c:'#29ADFF',v:'#83769C',i:'#FF77A8',s:'#FFCCAA'};
-function pix(rows,x0,y0,sw,z=1){
-  let o='';
-  rows.forEach((R,y)=>{let x=0;while(x<R.length){const ch=R[x];if(ch==='.'){x++;continue}let e=x;while(e<R.length&&R[e]===ch)e++;
-    o+=`<rect x="${x0+x*z}" y="${y0+y*z}" width="${(e-x)*z}" height="${z}" fill="${(sw&&sw[ch])||PAL[ch]}"/>`;x=e}});
-  return o;
-}
-const SPR={
- bram:[".w..........w...",".ww.kkkkkkk.ww..","..wkllllllllkw..","...kllllllllk...","..kddddddddddk..","..kskksssskksk..","..kssssbbssssk..","..koossssssook..",".koooooooooooook",".krooooooooooork","krrrroooooorrrrk","krrrrroooorrrrrk","ksrrrrrrrrrrrrsk","kskbbbbybbbbbksk",".krrrrrrrrrrrrk.",".krrrrk..krrrrk.",".kbbbbk..kbbbbk.",".kkkkkk..kkkkkk."],
- lute:["......kk",".....kbk","....kbk.","...kbk..",".kkbkk..","kbbbbbk.","kbbkbbk.","kbbbbbk.",".kkkkk.."],
- tia:[".......k........","......kck.......",".....kcck.......","....kccyck......","...kcccccck.....","..kkkkkkkkkkk...","..skssssssssks..","...kssnssnssk...","...ksssissssk...","....kcccccck....","...kccccccccck..","..kcccccccccck..","..kscccwwccccsk.","..kcccccwccccck.",".kcccccwwccccck.",".knnnnnnnnnnnnk.","...kbbk..kbbk...","...kkkk..kkkk..."],
- staff:[".kk.","kcwk","kcck",".kk.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kb.",".kk."],
- quinn:["................",".....kkkkkk.....","....kbbbbbbk....","...kbbbbbbbbk...","...kbssssssbk...","...kbsnssnsbk...","...kssssssssk...","....ksspsssk....",".....kkkkkk.....","....kyyyyyyk....","...kyyyyyyyyk...","..kyyywwwyyyyk..","..syyyywyyyyys..","..kyyywwyyyyyk..","...kooooooook...","...kbbbk.kbbbk..","...kkkkk.kkkkk.."],
- horn:[".......kk","kkk...kok","kokkkkoyk","kooooooyk",".kkkkkkok",".......kk"],
- arrow:["kkkkkkk",".kAAAk.","..kAk..","...k..."],
- note:["..AA.","..A.A","..A..","..A..","AAA..","AAA.."],
- torch:["kkk",".b.",".b.",".b.",".d."],
- fa:["..y..",".yoy.",".oro.","..r.."],fb:[".y...","..yo.",".oro.","..r.."],
- hydraB:[".........k...k...k..........","........kBk.kBk.kBk.........",".......kkAAkkAAkkAAkkk......",".....kkAAAAAAAAAAAAAAAkk....","....kAAAAAAAAAAAAAAAAAAAk...","...kAACCCAAAAAAAAAAAAAAAAk..","..kACCAAAAAAAAAAAAAAAAAABk..","..kACAAAAAAAAAAAAAAAAAABBk..",".kAAAACCCCCCCCAAAAAABBBk....",".kAAACCCCCCCCCCAAAAABBBBk...",".kBAAACCCCCCCCAAAABBBBBk....","..kBBAAAAAAAAAABBBBBBBk.....","...kBBkkBBBBBkkBBBBkk.......","...kkk..kkkkk..kkkk........."],
- hydraH:["......kk..","....kkCCk.","..kkAAAAAk",".kAAAEkAAk","kAAAAAAAAk","kwAwAAAABk",".kkkkABBk.",".....kkk.."],
- golemB:["...kkkkkkkkkkkkkkkkkkkkkk...","...kCCCCCCCCCCCCCCCCCCCCk...","...kAAAAAAAAAAAAAAAAAAABk...","...kAAkAAAAAAAAAAAAAAAABk...","...kAAAkAAAAAAAAAAAkAAABk...","...kAAAAkAAAAAAAAAkAAAABk...","...kAAAAAAAAAAAAAAAAAAABk...","...kAAAAAAAAAAAAAAAAAABBk...","...kBAAAAAAAAAAAAAAAABBBk...","...kBBBBBBBBBBBBBBBBBBBBk...","...kkkkkkkkkkkkkkkkkkkkkk...","....kBBBk..........kBBBk....","....kBBBk..........kBBBk....","....kkkkk..........kkkkk...."],
- golemH:[".kkkkkkkk.","kCCCCCCCAk","kAAAAAAAAk","kAEEAAEEAk","kAEEAAEEBk","kAAAAAAABk","kBkkkkkkBk",".kkkkkkkk."],
- gear:["..k.k..",".kCCCk.","kCCkCCk",".CkkkC.","kCCkCCk",".kCCCk.","..k.k.."],
- wraithB:["..........kkkkkkkk..........","........kkCCCCCCCCkk........",".......kCCAAAAAAAACCk.......","......kCAAAAAAAAAAAACk......",".....kCAAAAAAAAAAAAAACk.....",".....kAAAAAAAAAAAAAAAABk....","....kAAAAAAAAAAAAAAAAAABk...","....kAAAAAAAAAAAAAAAAAABk...","...kAAAAAAAAAAAAAAAAAAAABk..","...kAAAAAAAAAAAAAAAAAAABBk..","..kAAAAAAAAAAAAAAAAAAAABBBk.","..kAAkkAAAkkAAAAkkAAAkkBBk..","..kk..kkk..kkkk..kkk..kk....","............................"],
- wraithH:["..kkkkkk..",".kCCCCCCk.","kCAAAAAACk","kAkkAAkkAk","kAkkAAkkAk","kAAAAAAAAk",".kAAkkAAk.","..kkkkkk.."],
- nagaB:["............................","............................","...........kkkkkkkk.........",".........kkCCCCCCCCkk.......","........kCAAAAAAAAAACk......",".......kAAAkkkkkkkkAAAk.....","......kAAAk........kAAAk....","....kkkAAAAkkkkkkkkAAAABk...","..kkCCAAAAAAAAAAAAAAAAABBk..",".kCAAAAAAAAAAAAAAAAAAABBBk..",".kAAAAAAAAAAAAAAAAAAAABBBBk.","..kBBBBBBBBBBBBBBBBBBBBBk...","...kkkkkkkkkkkkkkkkkkkkk....","............................"],
- nagaH:["....kkkkk.","..kkAAAACk",".kAAEkAAAk","kAAAAAAAAk","kAAAAAAABk",".kwkwkkBBk","..k.k.kBk.","......kk.."],
- mothB:["..kkkk................kkkk..",".kCCCCkk............kkCCCCk.","kCAAAACCkk........kkCCAAAACk","kCAAyAAAACk......kCAAAAyAACk","kAAyyyAAAAAkkkkkkAAAAAyyyAAk","kAAAyAAAAABkAAAAkBAAAAAyAAAk",".kAAAAAABBkAAAAAAkBBAAAAAAk.","..kBBBBBBkAAAAAAAAkBBBBBBk..","...kkBBBkAAAAAAAAAAkBBBkk...",".....kkkAAAAAAAAAAAAkkk.....","......kAAAAAAAAAAAAAAk......",".......kBAAAAAAAAAABk.......","........kkBBBBBBBBkk........","..........kkkkkkkk.........."],
- mothH:["k........k",".k......k.","..kkkkkk..",".kAAAAAAk.","kEEAAAAEEk","kEEAAAAEEk",".kAAAAAAk.","..kkkkkk.."],
- mimicB:["....kkkkkkkkkkkkkkkkkkkk....","...kBBBBBBBBBBBBBBBBBBBBk...","...kAAAAAAAAAAAAAAAAAAAAk...","...kCCCCCCCCCCCCCCCCCCCCk...","...kwkwkwkwkwkwkwkwkwkwkk...","...kriiiiiiiiiiiiiiiiiirk...","...kkwkwkwkwkwkwkwkwkwkwk...","...kCCCCCCCCCyyCCCCCCCCCk...","...kAAAAAAAAAkkAAAAAAAAAk...","...kAAAAAAAAAAAAAAAAAAABk...","...kBAAAAAAAAAAAAAAAAABBk...","...kBBBBBBBBBBBBBBBBBBBBk...","...kkkkkkkkkkkkkkkkkkkkkk...","............................"],
- mimicH:["...kkkk...","..kwwwwk..",".kwwwwwwk.",".kwwEEwwk.",".kwwEkwwk.",".kwwwwwwk.","..kwwwwk..","...kkkk..."]
-};
-const STG=[
- {n:'The Four-Chord Hydra',env:['#1D2B53','#5F574F','#5F574F','#83769C'],b:'hydra',sw:{A:'#008751',B:'#1D2B53',C:'#00E436',E:'#FFEC27'},neck:'#008751',
-  l:['Torchlight flickers. From the dark comes a sound you have heard on every radio: I, V, vi, IV…','Four heads. Four chords. Cut one off and it grows back!','Only a party playing root, third AND fifth can drown me out.']},
- {n:'The Doo-wop Wraith',env:['#7E2553','#FF77A8','#1D2B53','#83769C'],b:'wraith',sw:{A:'#C2C3C7',B:'#83769C',C:'#FFF1E8',E:'#29ADFF'},
-  l:['A cold wind. In an empty ballroom, a slow dance from the 1950s is still playing…','Ooo-wee-ooo… I, vi, IV, V is my spell.','Sing it back to me in tune and on time, or dance with me forever.']},
- {n:'The Canon Golem',env:['#AB5236','#FFA300','#5F574F','#C2C3C7'],b:'golem',gear:1,sw:{A:'#AB5236',B:'#7E2553',C:'#FFA300',E:'#FFEC27'},neck:'#5F574F',
-  l:['Gears grind behind the wall. The same bass line, over and over and over…','Tick. Tock. Eight chords, forever. Pachelbel built me.','Keep the beat steady, or my gears grind your groove to dust.']},
- {n:'The Twelve-Bar Golem',env:['#5F574F','#83769C','#AB5236','#FFCCAA'],b:'golem',sw:{A:'#5F574F',B:'#1D2B53',C:'#C2C3C7',E:'#FF004D'},neck:'#5F574F',
-  l:['A stone giant sits by the door, humming the blues.','Twelve bars. Three chords. I have sat here for a hundred years.','Know where my changes fall, bar 5 and bar 9, or be crushed.']},
- {n:'The Andalusian Naga',env:['#008751','#00E436','#5F574F','#C2C3C7'],b:'naga',sw:{A:'#FF004D',B:'#7E2553',C:'#FF77A8',E:'#FFEC27'},neck:'#FF004D',
-  l:['Stone stairs spiral down. With every step, a chord drops lower.','i, VII, VI… and the sting of V! Down, down you go.','My last chord is major, even in a minor key. Do not miss its sharp.']},
- {n:'The Minor Mothkin',env:['#1D2B53','#29ADFF','#83769C','#C2C3C7'],b:'moth',sw:{A:'#83769C',B:'#1D2B53',C:'#FF77A8',E:'#FF004D'},
-  l:['Moonlight falls through a crack in the ceiling. Wings whisper.','I fly by minor-key moonlight: i, iv, V, i.','My V chord burns brightest. Miss its sharp note and I put out your torch.']},
- {n:'The Giant Steps Dragon',b:'hydra',sw:{A:'#FFA300',B:'#AB5236',C:'#FFEC27',E:'#FF004D'},neck:'#FFA300',env:['#7E2553','#FF004D','#5F574F','#FFA300'],centers:['B','G','Eb'],keyOf:{B:0,'F#':0,'C#m':0,G:1,D:1,Am:1,Eb:2,Bb:2,Fm:2},
-  l:['The deepest chamber. The air shimmers with heat. Three keys glow in the dark: B, G and E-flat.','I leap between three kingdoms faster than any mortal. B! G! E-flat!','Hear each V chord coming, or be lost between keys forever. My heads are my three keys.']},
- {n:'The Mimic',b:'mimic',env:['#AB5236','#FFEC27','#5F574F','#FFA300'],sw:{A:'#AB5236',B:'#7E2553',C:'#FFA300',E:'#FF004D'},neck:'#FF77A8',
-  l:['A treasure chest sits alone in the room. Your own chords are carved on its lid…','Surprise! I am the progression YOU wrote.','Let us see if your party can play what you composed.']}];
-const HERO={root:{x:2,y:38,spr:'bram',ins:['lute',14,14],tag:'BRAM'},third:{x:36,y:38,spr:'tia',ins:['staff',24,-2],tag:'TIA'},fifth:{x:70,y:40,spr:'quinn',ins:['horn',18,14],tag:'QUINN'}};
-const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const SC={groove:0,swell:0,cresc:0,pow:0,power:false,pre:0,hp:100,dmg:10,dead:false,heads:{},pos:{},cur:null,st:STG[0],line:0,typing:0,hits:0};
-function stageIdx(){
-  const norm=x=>x.trim().split(/[\s,|]+/).join(' ');
-  const i=PRE.findIndex(p=>p.c&&norm(p.c)===norm(S.chords)&&p.k===S.key.trim());
-  return i<0?7:i;
-}
-function drawStatic(){
-  $('torches').innerHTML=[[110,30]].map(([x,y])=>`<rect x="${x-3}" y="${y-5}" width="9" height="9" fill="#FFA300" opacity=".12"/><rect x="${x-1}" y="${y-3}" width="5" height="5" fill="#FFA300" opacity=".15"/>${pix(SPR.torch,x,y)}<g class="fa">${pix(SPR.fa,x-1,y-4)}</g><g class="fb">${pix(SPR.fb,x-1,y-4)}</g>`).join('');
-  $('party').innerHTML=Object.entries(HERO).map(([r,h])=>{const [ins,ix,iy]=h.ins,w=SPR[h.spr][0].length*2,cx=h.x+w/2;
-    return`<g id="g-${r}"><rect x="${h.x+2}" y="74" width="${w-4}" height="1" fill="#000" opacity=".6"/><g id="h-${r}" class="sp bob">${pix(SPR[h.spr],h.x,h.y,0,2)}${pix(SPR[ins],h.x+ix,h.y+iy,0,2)}</g>
-    <g class="arw" id="a-${r}">${pix(SPR.arrow,cx-3.5,h.y-(r==='third'?9:7),{A:ROLES[r].c})}</g><text class="tag" x="${cx}" y="81" style="fill:${ROLES[r].c}">${h.tag}</text></g>`}).join('');
-}
-function neck(x1,y1,x2,y2,col){
-  const pts=[],n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));
-  for(let i=0;i<=n;i++)pts.push([Math.round(x1+(x2-x1)*i/n),Math.round(y1+(y2-y1)*i/n)]);
-  return[pts.map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" fill="#000"/>`).join(''),pts.map(([x,y])=>`<rect x="${x-2}" y="${y-2}" width="4" height="4" fill="${col}"/>`).join('')];
-}
-function buildBoss(){
-  const chs=parsed(),st=SC.st=STG[stageIdx()];
-  SC.heads={};SC.pos={};
-  const all=[...new Set((chs||[]).map(c=>c.sym))],syms=st.keyOf?st.centers:all.slice(0,6),N=Math.max(1,syms.length);
-  const [ew,eh,ef,efh]=st.env||STG[0].env;
-  [['.ew',ew],['.eh',eh],['.ef',ef],['.efh',efh]].forEach(([q,c])=>document.querySelectorAll(q).forEach(el=>el.setAttribute('fill',c)));
-  const chMap={};(chs||[]).forEach(c=>chMap[c.sym]=c);
-  const bx=140,by=42,o=[`<rect x="${bx+6}" y="74" width="44" height="1" fill="#000" opacity=".6"/>`];
-  o.push(pix(SPR[st.b+'B'],bx,by,st.sw,2));
-  if(st.gear)o.push(pix(SPR.gear,bx+21,by+6,st.sw,2));
-  const sp=N>1?Math.min(24,86/(N-1)):0,x0=196-20-sp*(N-1);
-  const pos=syms.map((h,i)=>{const t=N===1?.5:i/(N-1);return{x:Math.round(x0+i*sp),y:Math.round(N>3?24+(i%2)*8:24+Math.abs(t-.5)*10),t}});
-  if(st.neck){const a=[],b=[];pos.forEach(p=>{const [x,y]=neck(bx+16+Math.round(p.t*24),by+6,p.x+14,p.y+12,st.neck);a.push(x);b.push(y)});o.push(a.join(''),b.join(''))}
-  const order=pos.map((p,i)=>i).sort((a,b)=>pos[a].y-pos[b].y);
-  all.forEach((sy,k)=>{const i=st.keyOf?(st.keyOf[sy]??0):(k<N?k:k%N);SC.heads[sy]=i;SC.pos[sy]=pos[i]});
-  order.forEach(i=>{const sy=syms[i],p=pos[i],c=chMap[sy],lab=S.disp==='ear'?'':st.keyOf?sy:S.disp==='roman'?c.rom:sy;
-    o.push(`<g class="head" id="hd${i}">${pix(SPR[st.b+'H'],p.x,p.y,st.sw,2)}<text class="hl" x="${p.x+10}" y="${p.y-1}">${esc(lab)}</text></g>`)});
-  const g=$('bossg');g.innerHTML=o.join('');g.classList.remove('dead');
-  $('bname').textContent=st.n.toUpperCase();SC.cur=null;
-  document.documentElement.style.setProperty('--bc',st.sw.C);
-}
-function setHP(v){SC.hp=Math.max(0,v);$('hpbar').setAttribute('width',Math.round(75*SC.hp/100))}
-let bT={};
-function bark(who,t,ms=1700){const el=$(who==='boss'?'bb':'hb');el.textContent=t;el.classList.add('show');clearTimeout(bT[who]);bT[who]=setTimeout(()=>el.classList.remove('show'),ms)}
-function anim(el,cls){if(!el)return;el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),480)}
-const hop=r=>anim($('h-'+r),'hop');
-const NS='http://www.w3.org/2000/svg';
-function popText(x,y,t,col){
-  const el=document.createElementNS(NS,'text');el.setAttribute('class','dmg');el.setAttribute('x',x);el.setAttribute('y',y);el.setAttribute('fill',col);el.textContent=t;$('fx').appendChild(el);
-  if(RM.matches){setTimeout(()=>el.remove(),700);return}
-  el.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)',opacity:0}],{duration:800,easing:'steps(8)'}).onfinish=()=>el.remove();
-}
-function attack(role,sym){
-  hop(role);const p=SC.pos[sym]||{x:150,y:24},hd=$('hd'+SC.heads[sym]),h=HERO[role];
-  if(RM.matches||SC.dead){anim(hd,'ow');return}
-  const g=document.createElementNS(NS,'g');g.innerHTML=pix(SPR.note,0,0,{A:ROLES[role].c});$('fx').appendChild(g);
-  const x0=h.x+26,y0=h.y+6;
-  g.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${(x0+p.x)/2}px,${Math.min(y0,p.y)-14}px)`},{transform:`translate(${p.x+8}px,${p.y+4}px)`}],{duration:360,easing:'steps(9)'}).onfinish=()=>{g.remove();anim(hd,'ow')};
-}
-function damage(sym,amt,crit){
-  if(SC.dead)return;const before=SC.hp,p=SC.pos[sym]||{x:150,y:24};
-  setHP(SC.hp-amt);SC.hits++;
-  setTimeout(()=>popText(p.x+10,p.y-8,(crit?'CRIT -':'-')+Math.round(amt),crit?'#FFEC27':'#FFF1E8'),120);
-  if(SC.hp<=0){SC.dead=true;$('bossg').classList.add('dead');bark('boss','NOOO… the harmony… it is too strong…',2600);return}
-  if(before>50&&SC.hp<=50)bark('boss','Impossible! Half my health, gone!');
-  else if(SC.hits%4===0)bark('boss',['ARGH!','That chord stings!','Stop harmonizing!','Grrr…'][SC.hits/4%4]);
-}
-function scMiss(e,missing){
-  anim($('hd'+SC.heads[e.c.sym]),'bite');
-  (S.role==='all'?['root','third','fifth']:[S.role]).forEach(r=>anim($('h-'+r),'hurt'));
-  if(!SC.dead&&missing.length)bark('boss',Math.random()<.5?`No ${missing.join(' or ')}? Your ${e.c.sym} is hollow!`:`HA! You missed the ${missing.length>1?'notes':S.role}!`);
-}
-function scCur(e){
-  const sym=e?e.c.sym:null;if(sym===SC.cur)return;SC.cur=sym;
-  document.querySelectorAll('.head.cur').forEach(h=>h.classList.remove('cur'));
-  if(sym!=null){const h=$('hd'+SC.heads[sym]);if(h)h.classList.add('cur')}
-  if(e&&e.listen&&e===G.ev[0])bark('boss','Listen to my song first… then try to play it back!',2600);
-}
-function scRole(){
-  ['root','third','fifth'].forEach(r=>{const g=$('g-'+r);if(!g)return;const me=S.role==='all'||r===S.role;g.classList.toggle('mate',!me);$('a-'+r).style.display=me?'':'none'});
-}
-function scBeat(){document.documentElement.style.setProperty('--beat',(60/S.bpm).toFixed(3)+'s')}
-function dlgLines(){const st=SC.st,cf=curFloor(),fl=cf>=0?`Floor ${cf+1}, ${TIERS[S.tier||0].n}. `:'';return[['Dungeon Master',st.l[0]],[st.n,st.l[1]],[st.n,st.l[2]],['Dungeon Master',`${fl}Make 65% of your notes on time to win. Tight hits are crits and deal extra damage. Press FIGHT when your party is ready.`]]}
-function say(i){
-  const L=dlgLines();SC.line=Math.min(i,L.length-1);const [who,t]=L[SC.line],el=$('dt');
-  $('dn').textContent=who.toUpperCase();$('dn').style.color=who==='Dungeon Master'?'#FFEC27':SC.st.sw.C;
-  $('dnext').textContent=SC.line===L.length-1?'Fight!':'Next';
-  clearInterval(SC.typing);SC.typing=0;
-  if(RM.matches){el.textContent=t;return}
-  let k=0;el.textContent='';SC.typing=setInterval(()=>{el.textContent=t.slice(0,++k);if(k>=t.length){clearInterval(SC.typing);SC.typing=0}},22);
-}
-$('dnext').onclick=()=>{
-  const L=dlgLines();
-  if(SC.typing){clearInterval(SC.typing);SC.typing=0;$('dt').textContent=L[SC.line][1];return}
-  if(SC.line>=L.length-1)showRiddles();else say(SC.line+1);
-};
-function scIdle(){$('dlg').hidden=false;buildBoss();setHP(100);SC.dead=false;say(0)}
-
-// ---------- dungeon map ----------
-const TIERS=[{n:'Novice',disp:'notes',win:'wide',d:0,listen:true},{n:'Adept',disp:'chord',win:'normal',d:16,listen:true},{n:'Master',disp:'roman',win:'tight',d:32,listen:false}];
-const FLOORS=[
- {p:0,bpm:80,bpc:4,loops:4,skill:'major and minor triads'},
- {p:1,bpm:84,bpc:4,loops:4,skill:'the vi chord, doo-wop order'},
- {p:3,bpm:96,bpc:4,loops:2,skill:'twelve-bar form'},
- {p:2,bpm:72,bpc:4,loops:3,skill:'an eight-chord loop and iii'},
- {p:5,bpm:84,bpc:4,loops:4,skill:'minor key and its sharp 7th'},
- {p:4,bpm:92,bpc:4,loops:4,skill:'falling bass, major V in minor'},
- {p:6,bpm:60,bpc:2,loops:2,skill:'three keys a major third apart'}];
-let PROG={};try{PROG=JSON.parse(localStorage.getItem('chordcrew.prog')||'{}')}catch(e){}
-const saveProg=()=>{try{localStorage.setItem('chordcrew.prog',JSON.stringify(PROG))}catch(e){}};
-const normC=x=>x.trim().split(/[\s,|]+/).join(' ');
-const curFloor=()=>FLOORS.findIndex(f=>normC(PRE[f.p].c)===normC(S.chords)&&PRE[f.p].k===S.key.trim());
-const isOpen=i=>i===0||S.unlock||(PROG[i-1]||0)>0;
-function drawMap(){
-  const cf=curFloor();
-  $('map').innerHTML=FLOORS.map((f,i)=>{const st=STG[f.p],ok=isOpen(i),done=PROG[i]||0,line=PRE[f.p].n.split(': ')[1];
-    return`<div class="fl${ok?'':' lock'}${i===cf?' cur':''}" style="--fc:${st.sw.C}"><small>FLOOR ${i+1}${i===FLOORS.length-1?' · FINAL':''}</small><b>${esc(ok?st.n:'? ? ?')}</b><span>${esc(ok?line+': '+f.skill:'Defeat the floor before this one to unlock it.')}</span><div class="tiers">${TIERS.map((t,k)=>`<button data-f="${i}" data-t="${k}" class="${i===cf&&S.tier===k?'on':''}${done&(1<<k)?' done':''}" ${ok?'':'disabled'} aria-label="Floor ${i+1}, ${t.n}${done&(1<<k)?', cleared':''}">${ok?t.n:'Locked'}</button>`).join('')}</div></div>`}).join('');
-  const c=$('map').querySelector('.cur');if(c)$('map').scrollLeft=Math.max(0,c.offsetLeft-$('map').offsetLeft-12);
-}
-function pick(i,k){
-  if(G.on)stop(true);
-  const f=FLOORS[i],pr=PRE[f.p],t=TIERS[k];
-  Object.assign(S,{preset:f.p,chords:pr.c,key:pr.k,bpm:f.bpm+t.d,bpc:f.bpc,loops:f.loops,disp:t.disp,win:t.win,listen:t.listen,tier:k});
-  save();toUI();prev=null;scBeat();scIdle();drawMap();
-  $('scn').scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'});
-}
-$('map').addEventListener('click',ev=>{const b=ev.target.closest('button[data-f]');if(b&&!b.disabled)pick(+b.dataset.f,+b.dataset.t)});
-$('endnext').onclick=()=>{const cf=curFloor();$('end').classList.remove('show');if(cf>=0&&cf+1<FLOORS.length)pick(cf+1,S.tier||0)};
-
-// ---------- riddle doors (multiple choice) ----------
-const QUIZ=[
- [{q:'Which notes make a C major chord?',a:['C – E – G','C – Eb – G','C – F – A','C – E – A'],x:'A major triad is root, major third and fifth: C, E and G.'},
-  {q:'In C major, the vi chord is…',a:['A minor','A major','F major','G minor'],x:'The 6th note of C major is A. Built from the scale, A–C–E is a minor chord.'},
-  {q:'What makes a chord minor instead of major?',a:['Its third is a half step lower','Its root is lower','Its fifth is higher','It has four notes'],x:'Only the third changes: E in C major, Eb in C minor.'}],
- [{q:'In C major, which chord is IV?',a:['F major','G major','D minor','E minor'],x:'Count up four notes from C: C, D, E, F. IV is F major.'},
-  {q:'The notes of A minor are…',a:['A – C – E','A – C# – E','A – D – E','A – C – F'],x:'A minor uses C natural as its third. C# would make A major.'},
-  {q:'I–vi–IV–V is famous from doo-wop songs of which decade?',a:['The 1950s','The 1920s','The 1980s','The 2010s'],x:'Doo-wop groups of the 1950s used it so often it is called the "doo-wop progression."'}],
- [{q:'How many bars long is a standard blues chorus?',a:['12','8','16','4'],x:'That is why it is called the twelve-bar blues.'},
-  {q:'In a 12-bar blues in C, which chord arrives in bar 5?',a:['F (IV)','G (V)','C (I)','A minor (vi)'],x:'Bars 1 to 4 stay on I, then bar 5 moves to IV.'},
-  {q:'In a 12-bar blues in C, which chord arrives in bar 9?',a:['G (V)','F (IV)','C (I)','D minor (ii)'],x:'Bar 9 is the V chord, the most tense moment before coming home.'}],
- [{q:'In C major, E minor is which Roman numeral?',a:['iii','ii','vi','V'],x:'E is the 3rd note of C major, and the chord is minor, so lowercase iii.'},
-  {q:'The notes of E minor are…',a:['E – G – B','E – G# – B','E – A – B','E – G – C'],x:'G natural is the minor third above E. G# would make E major.'},
-  {q:'A bass line that repeats over and over, like in Pachelbel\'s Canon, is called a…',a:['ground bass','cadence','modulation','syncopation'],x:'A ground bass is a repeating bass pattern that the music is built on.'}],
- [{q:'Why is the V chord in A minor E major, not E minor?',a:['The 7th note is raised to G# so it pulls up to A','Composers just like happy chords','E minor does not exist','The bass plays it'],x:'Raising G to G# makes a leading tone a half step below A, which pulls the music home.'},
-  {q:'The notes of E major are…',a:['E – G# – B','E – G – B','E – A – B','E – G# – C'],x:'E major has a major third, G#.'},
-  {q:'A minor scale with a raised 7th note is called…',a:['harmonic minor','natural minor','major','pentatonic'],x:'Harmonic minor raises the 7th to make a strong V chord.'}],
- [{q:'The Andalusian cadence is named after a region of which country?',a:['Spain','Ecuador','Italy','Brazil'],x:'Andalusia is in southern Spain, where this pattern is heard in flamenco.'},
-  {q:'In Am – G – F – E, what does the bass line do?',a:['Steps down: A, G, F, E','Leaps up by fifths','Stays on A','Steps up: A, B, C, D'],x:'Each chord root is one step lower than the last.'},
-  {q:'In A minor, G major is which Roman numeral?',a:['VII','V','iv','III'],x:'G is the 7th note of A natural minor, and the chord is major: VII.'}],
- [{q:'Who wrote "Giant Steps," recorded in 1959?',a:['John Coltrane','Miles Davis','Charlie Parker','Duke Ellington'],x:'Saxophonist John Coltrane wrote it and recorded it in 1959.'},
-  {q:'B, G and Eb are each how far apart?',a:['A major third','A perfect fifth','A half step','An octave'],x:'B down to G, G down to Eb, Eb down to B: each is a major third.'},
-  {q:'Before jumping to a new key, Giant Steps usually plays that key\'s…',a:['V chord','IV chord','vi chord','iii chord'],x:'D before G, Bb before Eb, F# before B: each new key is announced by its V chord.'}]];
-const RID={qs:[],i:0,open:false,done:false};
-function showRiddles(){
-  const cf=curFloor();if(!S.riddles||cf<0){start();return}
-  RID.qs=QUIZ[cf].slice().sort(()=>Math.random()-.5).slice(0,2);RID.i=0;RID.open=true;SC.pre=0;
-  $('rid').classList.add('show');askRiddle();
-}
-function askRiddle(){
-  const r=RID.qs[RID.i],opts=r.a.map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5);
-  RID.done=false;$('ridh').textContent=`Riddle door ${RID.i+1} of ${RID.qs.length}`;$('rq').textContent=r.q;$('rfb').textContent='';$('rgo').hidden=true;
-  $('ropts').innerHTML=opts.map((o,k)=>`<button data-ok="${o.ok?1:0}">${k+1}. ${esc(o.t)}</button>`).join('');
-  $('ropts').querySelector('button').focus();
-}
-function answer(btn){
-  if(RID.done||!btn)return;RID.done=true;const ok=btn.dataset.ok==='1',r=RID.qs[RID.i];
-  $('ropts').querySelectorAll('button').forEach(b=>{if(b.dataset.ok==='1')b.classList.add('ok');else if(b===btn)b.classList.add('bad');b.disabled=true});
-  if(ok)SC.pre+=6;
-  $('rfb').textContent=(ok?'Correct! The door weakens the boss: -6 HP. ':'Not quite. ')+r.x;
-  $('rgo').hidden=false;$('rgo').textContent=RID.i<RID.qs.length-1?'Next riddle':'Fight!';$('rgo').focus();
-}
-function closeRiddles(go){RID.open=false;$('rid').classList.remove('show');if(go)start()}
-$('ropts').addEventListener('click',ev=>answer(ev.target.closest('button')));
-$('rgo').onclick=()=>{if(RID.i<RID.qs.length-1){RID.i++;askRiddle()}else closeRiddles(true)};
-$('rskip').onclick=()=>closeRiddles(true);
-const REFL=['What did you listen for to stay together with your party?','Which chord was hardest for you, and what made it hard?','What will you change in your next attempt?','How did your note change the sound of the chord?','When did your party sound best? What were you doing differently?'];
-
-// ---------- class powers ----------
-const HOLD={};
-function swellVoice(m,t,dur){
-  const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
-  o.type='sawtooth';o2.type='sawtooth';o.frequency.value=mtof(m);o2.frequency.value=mtof(m)*1.006;
-  f.type='lowpass';f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(2600,t+dur);
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+dur);
-  o.connect(f);o2.connect(f);f.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
-  return{stop(at){try{g.gain.cancelScheduledValues(at);g.gain.setValueAtTime(g.gain.value,at);g.gain.linearRampToValueAtTime(0,at+.05);o.stop(at+.06);o2.stop(at+.06)}catch(e){}}};
-}
-function release(pc){
-  const h=HOLD[pc];if(!h)return;delete HOLD[pc];
-  h.v.stop(ac.currentTime);h.e.holdEnd=ac.currentTime-lat();
-  if(G.on&&!h.e.swelled)fb('Swell broke: hold the third longer','#29ADFF');
-}
-function powerUI(){
-  const segs=(n,m)=>Array.from({length:m},(_,k)=>`<i class="seg${k<n?' on':''}"></i>`).join('');
-  const r=S.role;let l,h;
-  if(r==='root'){l='Groove shield: play the fifth halfway through each chord';h=segs(SC.groove,4)+(SC.groove>=4?'<em>SHIELD UP</em>':'')}
-  else if(r==='third'){l='Swell: hold the third through each chord';h=segs(SC.swell,3)+(SC.cresc>0?`<em>CRESCENDO x1.5 (${SC.cresc})</em>`:'')}
-  else if(r==='fifth'){l='Power chord: 4 crits in a row';h=segs(SC.pow,4)+(SC.power?'<em>NEXT CHORD x2</em>':'')}
-  else{l='Powers: pick root, third or fifth';h=''}
-  $('pwl').textContent=l;$('pw').innerHTML=h;
-}
-
-// ---------- game ----------
-let G={on:false},prev=null;
-function build(chs,listen,t0,dur){
-  const ev=[];let k=0;
-  const loops=(listen?1:0)+S.loops;
-  for(let l=0;l<loops;l++)chs.forEach(c=>{const e={t:t0+k*dur,dur,c,listen:listen&&l===0,hit:{},wrong:0,res:null};if(!e.listen&&S.role==='root'&&S.bpc>=2)e.pat={t:e.t+dur/2,res:null};ev.push(e);k++});
-  return ev;
-}
-function start(){
-  fromUI();const chs=parsed();if(!chs){$('setbox').open=true;return}
-  audio();stop(true);clearInterval(SC.typing);SC.typing=0;
-  const bs=60/S.bpm,dur=S.bpc*bs,listen=S.listen||S.disp==='ear';
-  let delay=.4;
-  if(S.sync==='clock'){const n=Date.now(),tg=Math.ceil((n+1500)/10000)*10000;delay=(tg-n)/1000;const d=new Date(tg);fb('Begins at :'+String(d.getSeconds()).padStart(2,'0'),'#FFF1E8',delay*1000)}
-  const st=ac.currentTime+delay,t0=st+4*bs;
-  G={on:true,chs,bs,dur,st,t0,bpc:S.bpc,ev:build(chs,listen,t0,dur),nb:0,stats:{made:0,part:0,total:0,tight:0,errs:[],streak:0,best:0}};
-  $('dlg').hidden=true;$('end').classList.remove('show');buildBoss();setHP(100-(SC.pre||0));SC.pre=0;SC.dead=false;SC.hits=0;SC.groove=0;SC.swell=0;SC.cresc=0;SC.pow=0;SC.power=false;Object.keys(HOLD).forEach(k=>delete HOLD[k]);powerUI();scBeat();
-  SC.dmg=100/(.65*Math.max(1,G.ev.filter(e=>!e.listen).length));
-  G.totalBeats=4+G.ev.length*S.bpc;G.end=G.ev[G.ev.length-1].t+dur;
-  G.timer=setInterval(sched,25);sched();
-  $('go').textContent='Stop';stats();
-}
-function stop(quiet){
-  if(G.timer)clearInterval(G.timer);G.on=false;G.timer=null;$('go').textContent='Start';
-  if(!quiet){fb('Retreat!','#C2C3C7');scIdle()}
-}
-function sched(){
-  while(G.nb<G.totalBeats&&G.st+G.nb*G.bs<ac.currentTime+.15){
-    const t=G.st+G.nb*G.bs,b=G.nb-4;
-    if(b<0)click(t,G.nb===0);
-    else{
-      if(S.drums){hat(t,.14);hat(t+G.bs/2,.07);(b%4===0||b%4===2)?kick(t):snare(t)}
-      if(b%G.bpc===0){const e=G.ev[b/G.bpc];
-        e.c.parts.forEach((p,i)=>{
-          if(e.listen)tone(voice(p,i),t,e.dur-.05,.16);
-          else if(S.bots&&S.role!=='all'&&i!==ROLES[S.role].i){tone(voice(p,i),t,e.dur-.05,.13);const rl=['root','third','fifth'][i];setTimeout(()=>hop(rl),Math.max(0,(t-ac.currentTime)*1000))}
-        });
-      }
-    }
-    G.nb++;
-  }
-}
-const lat=()=>S.calib/1000;
-function press(pc,midi){
-  audio();flash(pc);const now=ac.currentTime;
-  if(CAL.on){CAL.taps.push(now);tone(midi,now,.15,.12);return}
-  if(!G.on){tone(midi,now,.35,.2);return}
-  const pt=now-lat(),w=WIN[S.win];let best=null,bd=1e9;
-  for(const e of G.ev){if(e.listen||e.res)continue;const d=Math.abs(pt-e.t);if(d<=w&&d<bd){bd=d;best=e}}
-  if(S.role==='root'){const pe=G.ev.find(e=>e.pat&&!e.pat.res&&Math.abs(pt-e.pat.t)<=w);
-    if(pe&&pc===pe.c.parts[2].pc&&(!best||Math.abs(pt-pe.pat.t)<Math.abs(pt-best.t))){pe.pat.res='hit';tone(midi,now,.3,.22);hop('root');SC.groove=Math.min(4,SC.groove+1);
-      if(SC.groove===4)bark('hero','Groove shield up!',1300);else fb('GROOVE '+SC.groove+'/4','#FF004D');powerUI();return}}
-  if(!best){tone(midi,now,.2,.1);fb('Between chords','#83769C');return}
-  const err=(pt-best.t)*1000,roles=S.role==='all'?['root','third','fifth']:[S.role];
-  const r=roles.find(r=>best.c.parts[ROLES[r].i].pc===pc&&best.hit[r]==null);
-  if(r){best.hit[r]=err;
-    if(S.role==='third'){tone(midi,now,.25,.2);const d=Math.max(.3,best.t+best.dur-now-.05);if(HOLD[pc])HOLD[pc].v.stop(now);HOLD[pc]={e:best,v:swellVoice(midi,now,d)}}
-    else tone(midi,now,Math.max(.3,best.t+best.dur-now-.05),.24);
-    fb((Math.abs(err)<=w*500?'CRIT! ':'HIT! ')+timing(err),ROLES[r].c);attack(r,best.c.sym)}
-  else{best.wrong++;tone(midi,now,.2,.12);fb('Not in this chord: '+PCN[pc],'#FF004D');if(!SC.dead)bark('boss',`${PCN[pc]}?! That is not in my ${best.c.sym}!`)}
-}
-const timing=e=>Math.abs(e)<8?'right on':Math.round(Math.abs(e))+' ms '+(e<0?'early':'late');
-function resolve(pt){
-  const w=WIN[S.win],s=G.stats;
-  for(const k in HOLD){const h=HOLD[k],e=h.e;
-    if(!e.swelled&&pt>=e.t+e.dur*.8){e.swelled=true;SC.swell++;if(SC.swell>=3){SC.swell=0;SC.cresc=4;bark('hero','CRESCENDO! Damage x1.5',1500)}else fb('SWELL '+SC.swell+'/3','#29ADFF');powerUI();hop('third')}
-    if(pt>e.t+e.dur){h.v.stop(ac.currentTime);delete HOLD[k]}}
-  for(const e of G.ev){if(e.pat&&!e.pat.res&&pt>e.pat.t+w)e.pat.res='miss'}
-  for(const e of G.ev){
-    if(e.listen||e.res||pt<=e.t+w)continue;
-    const need=S.role==='all'?['root','third','fifth']:[S.role],got=need.filter(r=>e.hit[r]!=null);
-    got.forEach(r=>s.errs.push(e.hit[r]));
-    s.total++;
-    if(got.length===need.length){const crit=got.every(r=>Math.abs(e.hit[r])<=w*500);e.res=crit?'tight':'hit';s.made++;s.streak++;if(crit)s.tight++;
-      let mult=crit?1.25:1;
-      if(SC.cresc>0){mult*=1.5;SC.cresc--}
-      if(S.role==='fifth'){if(SC.power){mult*=2;SC.power=false;bark('hero','POWER CHORD!',1200)}else if(crit){SC.pow++;if(SC.pow>=4){SC.pow=0;SC.power=true;fb('POWER CHORD READY','#FFEC27')}}else SC.pow=0}
-      damage(e.c.sym,SC.dmg*mult,crit);powerUI();
-      if(s.streak%4===0)bark('hero',['Locked in!','Feel that groove!','Again, again!','That chord rings!'][s.streak/4%4],1300)}
-    else{e.res=got.length?'part':'miss';if(got.length){s.part++;damage(e.c.sym,SC.dmg*.4,false)}
-      if(S.role==='fifth')SC.pow=0;
-      if(SC.groove>=4){SC.groove=0;bark('hero','Groove shield! The bass holds the band together.',1500)}
-      else{s.streak=0;scMiss(e,need.filter(r=>e.hit[r]==null).map(r=>e.c.parts[ROLES[r].i].n))}
-      powerUI()}
-    s.best=Math.max(s.best,s.streak);stats();
-  }
-  if(pt>G.end+w+.2){stop(true);finish()}
-}
-function stats(){
-  const s=G.stats||{made:0,total:0,tight:0,errs:[],streak:0};
-  $('st-made').textContent=s.made+' / '+s.total;$('st-tight').textContent=s.tight;$('st-streak').textContent=s.streak;
-  const a=s.errs.length?s.errs.reduce((x,y)=>x+y,0)/s.errs.length:null;
-  $('st-avg').textContent=a==null?'–':timing(a);
-}
-function finish(){
-  const s=G.stats,pct=s.total?Math.round(100*s.made/s.total):0,a=s.errs.length?s.errs.reduce((x,y)=>x+y,0)/s.errs.length:0;
-  const win=SC.dead,nm=SC.st.n;
-  $('endh').textContent=win?`VICTORY! ${nm} is defeated.`:`${nm} escapes into the dark…`;
-  if(!win)bark('boss','HA! Come back when your chords are complete!',3000);
-  const cf=curFloor();$('endnext').hidden=true;$('unl').hidden=true;
-  if(win&&cf>=0){const was=isOpen(cf+1);PROG[cf]=(PROG[cf]||0)|(1<<(S.tier||0));saveProg();drawMap();
-    if(cf+1<FLOORS.length){$('endnext').hidden=false;if(!was){$('unl').hidden=false;$('unl').textContent=`Floor ${cf+2} unlocked: ${STG[FLOORS[cf+1].p].n}!`}}
-    else{$('unl').hidden=false;$('unl').textContent='You have conquered the whole dungeon!'}}
-  $('endpct').textContent=pct+'% of chords hit';
-  $('endtxt').textContent=`${s.made} of ${s.total} chords, ${s.tight} crits, best combo ${s.best}. On average you were ${timing(a)}.`+(S.role==='all'&&s.part?` ${s.part} chords were missing a note.`:'');
-  const c=G.chs[Math.min(3,G.chs.length-1)];
-  $('refl').textContent=REFL[Math.floor(Math.random()*REFL.length)];
-  $('ticket').textContent=`Write the three notes of ${c.sym}. Which one did you play?`;
-  $('ans').textContent=`${c.sym} = ${c.parts.map(p=>p.n).join(' – ')} (root – third – fifth)`;$('ans').hidden=true;
-  setTimeout(()=>{$('end').classList.add('show');$('again').focus()},1900);
-}
-$('reveal').onclick=()=>$('ans').hidden=false;
-$('again').onclick=()=>{$('end').classList.remove('show');start()};
-$('close').onclick=()=>{$('end').classList.remove('show');scIdle()};
-function boss(){$('end').classList.remove('show');S.bpm=Math.min(220,S.bpm+30);S.bpc=Math.max(1,S.bpc/2);$('bpm').value=S.bpm;$('bpc').value=S.bpc;save();start()}
-$('boss').onclick=boss;$('endboss').onclick=boss;
-$('go').onclick=()=>G.on?stop():start();
-
-// ---------- feedback ----------
-let fbT=0;
-function fb(t,c,ms=900){const el=$('fb');el.textContent=t;el.style.color=c;el.style.visibility='visible';clearTimeout(fbT);fbT=setTimeout(()=>el.style.visibility='hidden',ms)}
-function label(e){
-  const r=S.role,c=e.c;
-  if(e.listen)return c.sym;
-  if(S.disp==='ear')return'?';
-  if(S.disp==='chord')return c.sym;
-  if(S.disp==='roman')return c.rom;
-  return r==='all'?c.parts.map(p=>p.n).join(' '):c.parts[ROLES[r].i].n;
-}
-function target(e){
-  const r=S.role;if(!e)return['Next','–',''];
-  if(e.listen)return['Listen',e.c.sym,'The boss plays this time. Your turn next.'];
-  const part=r==='all'?'the whole chord':'the '+ROLES[r].n;
-  if(S.disp==='notes')return['Play',label(e),r==='all'?`${e.c.sym} chord`:`the ${ROLES[r].n} of ${e.c.sym}`];
-  if(S.disp==='ear')return['Play',part,'From memory: no names this time.'];
-  return['Play '+part+' of',label(e),''];
-}
-
-// ---------- keyboard ----------
-const WH=[0,2,4,5,7,9,11,12],BL=[1,3,6,8,10];
-let hlKey='';
-function drawKeys(){
-  const kb=$('kb'),ww=100/8;hlKey='';
-  kb.innerHTML=WH.map((s,i)=>`<div class="w" data-s="${s}" style="left:${i*ww}%;width:${ww}%"><span>${PCN[s%12]}</span><small>${KEYS[s].toUpperCase()}</small></div>`).join('')+
-   BL.map(s=>{const i=WH.indexOf(s-1);return`<div class="b" data-s="${s}" style="left:${(i+1)*ww-ww*.32}%;width:${ww*.64}%"><span>${PCN[s]}</span><small>${KEYS[s].toUpperCase()}</small></div>`}).join('');
-}
-const base=()=>S.role==='root'?48:60;
-const PTR={};
-$('kb').addEventListener('pointerdown',ev=>{const k=ev.target.closest('[data-s]');if(!k)return;ev.preventDefault();const s=+k.dataset.s;PTR[ev.pointerId]=s%12;press(s%12,base()+s)});
-['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,ev=>{if(PTR[ev.pointerId]!=null){release(PTR[ev.pointerId]);delete PTR[ev.pointerId]}}));
-document.addEventListener('keyup',ev=>{const i=KEYS.indexOf(ev.key.toLowerCase());if(i>=0)release(i%12)});
-function flash(pc){document.querySelectorAll('#kb [data-s]').forEach(k=>{if(+k.dataset.s%12===pc){k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),140)}})}
-function highlight(e){
-  let pcs=[];
-  if(e&&!e.listen&&S.disp==='notes')pcs=S.role==='all'?e.c.parts.map(p=>p.pc):[e.c.parts[ROLES[S.role].i].pc];
-  const k=pcs.join(',')+S.role;if(k===hlKey)return;hlKey=k;
-  document.documentElement.style.setProperty('--hl',ROLES[S.role].c);
-  document.querySelectorAll('#kb [data-s]').forEach(el=>el.classList.toggle('on',pcs.includes(+el.dataset.s%12)));
-}
-document.addEventListener('keydown',ev=>{
-  const tg=ev.target instanceof Element?ev.target:document.body;
-  if(tg.closest('input[type=text],input[type=number],select,textarea,summary'))return;
-  if(ev.repeat||ev.metaKey||ev.ctrlKey||ev.altKey)return;
-  const k=ev.key.toLowerCase();
-  if(RID.open){if(/^[1-4]$/.test(k)){ev.preventDefault();answer($('ropts').querySelectorAll('button')[+k-1])}else if(k==='escape')closeRiddles(false);return}
-  if(!CAL.on&&tg.closest('button')&&(k===' '||k==='enter'))return;
-  if(CAL.on){ev.preventDefault();press(0,84);return}
-  if(k===' '){ev.preventDefault();G.on?stop():start();return}
-  if(k==='escape'){if($('end').classList.contains('show')){$('end').classList.remove('show');scIdle()}else if(G.on)stop();return}
-  const i=KEYS.indexOf(k);if(i<0)return;
-  ev.preventDefault();press(i%12,base()+i);
-});
-
-// ---------- MIDI ----------
-$('midibtn').onclick=async()=>{
-  const st=$('midist');
-  if(!navigator.requestMIDIAccess){st.textContent='This browser has no Web MIDI. Use Chrome or Edge, or play with the computer keys.';return}
-  try{
-    const m=await navigator.requestMIDIAccess();const hook=()=>{let n=0;m.inputs.forEach(i=>{n++;i.onmidimessage=msg=>{const[s,d,v]=msg.data;if((s&0xf0)===0x90&&v>0)press(d%12,d);else if((s&0xf0)===0x80||((s&0xf0)===0x90&&v===0))release(d%12)}});st.textContent=n?`MIDI connected: ${n} input${n>1?'s':''}. Any octave counts.`:'No MIDI keyboard found. Plug one in; it connects automatically.'};
-    hook();m.onstatechange=hook;
-  }catch(e){st.textContent='MIDI was blocked here. Open this page full-screen in Chrome or Edge, or play with the computer keys.'}
-};
-
-// ---------- calibration ----------
-const CAL={on:false,taps:[],clicks:[]};
-$('calbtn').onclick=()=>{$('cal').classList.add('show');$('calres').textContent='Current offset: '+S.calib+' ms';$('calgo').focus()};
-$('calclose').onclick=()=>{CAL.on=false;$('cal').classList.remove('show')};
-$('tap').addEventListener('pointerdown',ev=>{ev.preventDefault();if(CAL.on)press(0,84)});
-$('calgo').onclick=()=>{
-  audio();if(G.on)stop(true);
-  CAL.on=true;CAL.taps=[];CAL.clicks=[];const bs=60/90,t=ac.currentTime+1;
-  for(let i=0;i<10;i++){CAL.clicks.push(t+i*bs);click(t+i*bs,i===0)}
-  $('calres').textContent='Listen… tap with every click.';$('tap').focus();
-  setTimeout(()=>{
-    CAL.on=false;
-    const d=CAL.taps.map(x=>{let b=CAL.clicks[0];CAL.clicks.forEach(c=>{if(Math.abs(x-c)<Math.abs(x-b))b=c});return{x,d:x-b,c:b}}).filter(o=>o.c>=CAL.clicks[2]&&Math.abs(o.d)<.3).map(o=>o.d).sort((a,b)=>a-b);
-    if(d.length<4){$('calres').textContent='Not enough taps landed near the clicks. Try again.';return}
-    const med=Math.round(d[Math.floor(d.length/2)]*1000);
-    S.calib=Math.max(-50,Math.min(300,med));$('calib').value=S.calib;save();
-    $('calres').textContent=`Measured ${med} ms from ${d.length} taps. Saved as this laptop's offset.`;
-  },1000+10*bs*1000+600);
-};
-
-// ---------- pixel highway ----------
-const cv=$('hw'),cx=cv.getContext('2d');let P=3;
-function box(x,y,w,h,fill,line){x=Math.round(x);w=Math.round(w);if(line){cx.fillStyle=line;cx.fillRect(x,y,w,h)}if(fill){cx.fillStyle=fill;cx.fillRect(x+2,y+2,w-4,h-4)}}
-function frame(){
-  P=cv.clientWidth<600?2:3;
-  const W=Math.max(60,Math.floor(cv.clientWidth/P)),H=Math.max(40,Math.floor(cv.clientHeight/P));
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-  cx.fillStyle='#000';cx.fillRect(0,0,W,H);
-  let ev,now,bs,st,t0;
-  if(G.on){ev=G.ev;now=ac.currentTime-lat();bs=G.bs;st=G.st;t0=G.t0;scCur(ev.find(e=>now>=e.t&&now<e.t+e.dur)||null);resolve(now)}
-  else{
-    if(!prev){const chs=parsed();prev=chs?build(chs,false,0,S.bpc*60/S.bpm).slice(0,chs.length*2):[]}
-    ev=prev;bs=60/S.bpm;now=-bs*.6;st=-4*bs;t0=0;
-  }
-  const rc=ROLES[S.role].c,hx=Math.max(24,Math.round(W*.15)),look=Math.max(3,2.6*S.bpc*bs),pps=(W-hx)/look,X=t=>hx+(t-now)*pps;
-  const y0=Math.round(H*.22),bh=Math.round(H*.6);
-  cx.fillStyle='#1D2B53';cx.fillRect(0,y0-4,W,bh+8);
-  cx.fillStyle='#000';for(let x=0;x<W;x+=4){cx.fillRect(x,y0-4,2,1);cx.fillRect(x+2,y0+bh+3,2,1)}
-  cx.fillStyle='#5F574F';
-  for(let t=t0;X(t)<W;t+=bs){const x=Math.round(X(t));if(x<0)continue;for(let y=y0-3;y<y0+bh+3;y+=3)cx.fillRect(x,y,1,1)}
-  const next=ev.find(e=>!e.res&&now<(e.listen?e.t+e.dur:e.t+WIN[S.win]))||null;
-  cx.textBaseline='top';
-  for(const e of ev){
-    const x1=X(e.t),x2=X(e.t+e.dur)-3;if(x2<-10||x1>W+10)continue;
-    const w=Math.max(6,x2-x1);
-    let fill,line,ink;
-    if(e.listen){line='#83769C';fill='#000';ink='#83769C'}
-    else if(e.res==='miss'){line='#000';fill='#5F574F';ink='#000'}
-    else if(e.res==='part'){line='#000';fill='#C2C3C7';ink='#000'}
-    else if(e.res){line='#FFF1E8';fill=rc;ink='#000'}
-    else{line=rc;fill='#000';ink=rc}
-    box(x1,y0,w,bh,fill,line);
-    if(e.listen){cx.fillStyle='#000';for(let x=Math.round(x1)+4;x<x1+w-2;x+=6)cx.fillRect(x,y0,3,2)}
-    cx.save();cx.beginPath();cx.rect(Math.round(x1)+2,y0+2,Math.round(w)-4,bh-4);cx.clip();
-    const txt=label(e),big=bh>=34&&txt.length*16<w-10?16:8;
-    cx.fillStyle=ink;cx.font=`${big}px "Press Start 2P",monospace`;cx.fillText(txt,Math.round(x1)+6,y0+Math.round(bh/2-big/2)+2);
-    cx.font='8px "Press Start 2P",monospace';
-    const sub=e.listen?'LISTEN':e.res==='tight'?'CRIT':e.res==='hit'?'HIT':e.res==='part'?'HALF':e.res==='miss'?'MISS':S.disp==='notes'&&S.role!=='all'?e.c.sym:'';
-    cx.fillText(sub,Math.round(x1)+6,y0+5);
-    if(e.pat){const px=Math.round(X(e.pat.t)),pw=Math.max(10,Math.round(bs*pps*.8)),ph=Math.round(bh*.38),py=y0+bh-ph-4;
-      box(px,py,pw,ph,e.pat.res==='hit'?'#FFF1E8':e.pat.res==='miss'?'#5F574F':'#000',e.pat.res?'#000':rc);
-      cx.fillStyle=e.pat.res?'#000':rc;cx.font='8px "Press Start 2P",monospace';cx.fillText(S.disp==='notes'?e.c.parts[2].n:'5',px+4,py+Math.round(ph/2)-3)}
-    if(S.role==='third'&&!e.listen&&e.res!=='miss'){const end=e.swelled?e.t+e.dur*.8:HOLD[e.c.parts[1].pc]&&HOLD[e.c.parts[1].pc].e===e?now:e.holdEnd||e.t;
-      const fr=Math.max(0,Math.min(1,(end-e.t)/(e.dur*.8))),bw=Math.round((w-8)*.8);
-      cx.fillStyle='#000';cx.fillRect(Math.round(x1)+4,y0+bh-8,bw,4);cx.fillStyle=e.swelled?'#FFEC27':'#29ADFF';cx.fillRect(Math.round(x1)+4,y0+bh-8,Math.round(bw*fr),4);
-      if(!e.res&&e.hit.third==null){cx.fillStyle=rc;cx.font='8px "Press Start 2P",monospace';cx.fillText('HOLD',Math.round(x1+w)-40,y0+5)}}
-    cx.restore();
-  }
-  cx.fillStyle='#FFF1E8';cx.fillRect(hx-2,y0-8,4,bh+16);cx.fillStyle=rc;cx.fillRect(hx-1,y0-8,2,bh+16);
-  cx.fillStyle=rc;cx.fillRect(hx-4,y0-10,8,4);cx.fillRect(hx-4,y0+bh+6,8,4);
-  cx.font='8px "Press Start 2P",monospace';cx.fillStyle='#C2C3C7';
-  if(G.on&&now<t0){const n=Math.floor((now-st)/bs);cx.font='32px "Press Start 2P",monospace';cx.fillStyle='#FFEC27';cx.textAlign='center';cx.fillText(n<0?'…':String(n+1),Math.round(W/2),Math.round(H/2-16));cx.textAlign='start'}
-  else if(!G.on)cx.fillText('PRESS START',hx+6,2);
-  const tg=target(next||(G.on?null:ev[0]));
-  if($('tgt').textContent!==tg[1]){$('tgtl').textContent=tg[0];$('tgt').textContent=tg[1];$('tgt2').textContent=tg[2]}
-  highlight(next||(G.on?null:ev[0]));
-  requestAnimationFrame(frame);
-}
-drawStatic();toUI();stats();scBeat();scIdle();drawMap();powerUI();
-if(document.fonts)document.fonts.ready.then(()=>{prev=null;if(!G.on)buildBoss()});
-requestAnimationFrame(frame);
-}
-</script>
+<script src="theory.js"></script>
+<script src="content.js"></script>
+<script src="worldmap.js"></script>
+<script src="assessment.js"></script>
+<script src="teams.js"></script>
+<script src="art.js"></script>
+<script src="stages.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

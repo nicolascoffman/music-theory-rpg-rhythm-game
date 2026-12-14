@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Chord Crew art gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>body{background:#0d0b24;color:#fff;font:12px "Press Start 2P",monospace;margin:12px}#o{display:grid;grid-template-columns:repeat(2,660px);gap:0 14px}canvas{width:640px;height:288px;image-rendering:pixelated;display:block;margin:4px 0 14px;border:2px solid #8a86a0}</style>
+<div id="o"></div>
+<script src="../public/theory.js"></script><script src="../public/content.js"></script><script src="../public/art.js"></script><script src="../public/stages.js"></script><script src="../public/scene.js"></script>
+<script>
+document.fonts.ready.then(()=>{
+const {STAGES,PRE}=CC.content,o=document.getElementById('o'),ids=['hydra','wraith','blues','canon','moth','naga','giant','garota','mimic'];
+const q=new URLSearchParams(location.search),only=q.get('only');
+for(const id of ids){ if(only&&only!==id)continue;
+  const cv=document.createElement('canvas');o.append(id,cv);const s=new CC.Scene(cv);
+  const labels={garota:['A','B'],giant:['B','G','Eb'],blues:['C','F','G'],canon:['C','G','Am','Em','F']}[id]||['C','G','Am','F'];
+  s.setup(id,id,labels);s.setCurrent(1);const loop=t=>{s.draw(t/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+window.CCready=1;});
+</script>

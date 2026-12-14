@@ -7,7 +7,7 @@ const { chord } = globalThis.CC.theory, { FLOORS } = globalThis.CC.content;
 // town, relative-minor dungeon, the chord that opens the town's door (its V), the chord that opens the dungeon's (V of i)
 const RING = [['C', 'Am', 'G', 'E'], ['G', 'Em', 'D', 'B'], ['D', 'Bm', 'A', 'F#'], ['A', 'F#m', 'E', 'C#'], ['E', 'C#m', 'B', 'G#'], ['B', 'G#m', 'F#', 'D#'],
   ['F#', 'D#m', 'C#', 'A#'], ['Db', 'Bbm', 'Ab', 'F'], ['Ab', 'Fm', 'Eb', 'C'], ['Eb', 'Cm', 'Bb', 'G'], ['Bb', 'Gm', 'F', 'D'], ['F', 'Dm', 'C', 'A']];
-const CX = 180, CY = 180, R_TOWN = 138, R_DUNGEON = 88;     // map units: the map is a 360 x 360 square
+const CX = 120, CY = 120, R_TOWN = 92, R_DUNGEON = 58;      // map units: the map is a 240 x 240 square
 const at = (i, r) => { const a = (-90 + i * 30) * Math.PI / 180; return { x: +(CX + r * Math.cos(a)).toFixed(1), y: +(CY + r * Math.sin(a)).toFixed(1) }; };
 
 const LOCS = [];
