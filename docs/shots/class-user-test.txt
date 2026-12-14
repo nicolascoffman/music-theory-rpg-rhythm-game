@@ -1,0 +1,49 @@
+# Simulated user test: a script drove real Chrome pages against a real server on localhost and a throwaway podium. Not a real class. Run 2026-12-14T03:40Z.
+== 1  Teacher laptop, no server: Teams, eight labels ==
+PASS  teams: eight labels Team 1 ... Team 8 are created, plus the Solo test team
+PASS  teams: "a.student@school.example" is refused as a label
+PASS  teams: "Jane Doe 20240117" is refused as a label
+PASS  teams: "Name: Jane Doe" is refused as a label
+PASS  teams: Team 1 is selected on this laptop (header and list agree)
+PASS  board: with no run yet, the board says it is local to this browser and has no rows
+
+== 2  Teacher laptop, no server: map -> floor card -> tier -> start -> result -> Teams ==
+PASS  map: the floor list opens the Floor 1 card with its boss, progression and three tiers
+PASS  tier: Novice opens the play screen on Floor 1
+PASS  start: the Start button starts a local run
+PASS  result: the run finishes with a score on the end screen  Score 100 · 100% of chords hit
+PASS  teams: the local board now has one row, Team 1, and no Solo row
+PASS  teams: the board still says local (this browser only)
+
+== 3  Class server: teacher joins as the projector laptop; Team 3 is a real page; seven other teams are headless clients ==
+PASS  teacher laptop: connects as the viewer and shows host buttons
+PASS  team page: Team 3 joins the server and shows a server clock with rtt, offset and a grade  Connected to the server clock (not Ableton Link). clock good round trip 0 ms, offset 0 ms, jitter 1 ms.The school Wi-Fi clock is unproven. Test it wit
+PASS  teacher: "In the room" lists all eight teams by label and part, with no names  In the room: Team 1 (root); Team 2 (root); Team 4 (root); Team 5 (root); Team 6 (root); Team 7 (root); Team 8 (root); Team 3 (root).
+
+== 4  Shared floor, shared start, result ==
+PASS  shared load: Team 3's page jumps to Floor 1 Novice when the teacher loads it
+PASS  boss: the class boss is 800 HP for eight teams, shown on the teacher's Teams screen  [800,800]
+PASS  shared start: Team 3's page starts on the server's start message and the teacher's page does not play
+PASS  team page: the header shows the server clock pill during the fight  server clock good · 0 ms
+PASS  result: Team 3's run finishes on its own laptop  Score 99 · 100% of chords hit
+PASS  boss: the teacher's page followed the shared boss down from 800  {"t":"boss","hp":751.92,"max":800,"lastParty":"Team 3","crit":true,"harmony":false,"dead":false}
+
+== 5  The class board: eight rows, no names ==
+PASS  api: /api/leaderboard has eight rows, Team 1 ... Team 8, never a Solo row  Team 1:43 Team 2:47 Team 4:53 Team 5:57 Team 6:62 Team 7:66 Team 8:72 Team 3:99
+PASS  api: rows are exactly the team-row fields, with no name, email or student
+PASS  teacher: the Teams screen shows "Class board from the server" with eight rows and no names  Team 3, Team 8, Team 7, Team 6, Team 5, Team 4, Team 2, Team 1
+PASS  projector page: /leaderboard shows eight team rows, no Solo and no names  Team 3, Team 8, Team 7, Team 6, Team 5, Team 4, Team 2, Team 1
+PASS  podium page: podium's own /leaderboard shows the eight teams (bridged from the game server), no Solo and no names  Team 3, Team 8, Team 7, Team 6, Team 5, Team 4, Team 2, Team 1
+PASS  team page: its own Teams screen shows the same class board, eight rows
+
+== 6  A team drops, a poor clock, and the server goes away ==
+PASS  drop: Team 3 closes its connection and leaves "In the room" on the teacher's screen  In the room: Team 1 (root); Team 2 (root); Team 4 (root); Team 5 (root); Team 6 (root); Team 7 (root); Team 8 (root).Class boss: 752 of 800 HP.
+PASS  drop: Team 3's page says it is disconnected and that local play is unaffected
+PASS  clock: a poor clock shows a red "clock poor" pill and the warning text (the reading is INJECTED here: localhost cannot be poor)
+PASS  server absent: the teacher's page says "Disconnected. Local play is unaffected." and hides the host buttons  Disconnected. Local play is unaffected.
+PASS  server absent: a team can still start and play a local run on its own laptop
+PASS  server absent: the projector board says no server was found, and shows no stale rows
+PASS  server absent: connecting to a dead address ends on a plain message, not a crash  Disconnected. Local play is unaffected.
+PASS  no console errors in the teacher, team or projector page
+
+35 of 35 user-test checks passed. Simulated: a script drove real Chrome pages; no real class, device, Wi-Fi or audio.

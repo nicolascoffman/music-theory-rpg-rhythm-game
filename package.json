@@ -9,7 +9,9 @@
     "sim": "node server/sim.js",
     "test": "node --test",
     "shots": "node tools/shots.mjs",
-    "net-smoke": "node tools/net-smoke.mjs"
+    "net-smoke": "node tools/net-smoke.mjs",
+    "class-sim": "node tools/class-sim.mjs",
+    "class-browser": "node tools/class-browser.mjs"
   },
   "engines": { "node": ">=22" },
   "dependencies": { "ws": "^8.18.0" }
