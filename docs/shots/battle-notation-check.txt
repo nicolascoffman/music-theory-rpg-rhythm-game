@@ -1,5 +1,5 @@
-server http://127.0.0.1:41091/  viewports 1440x900 and 390x844  chrome headless  2026-12-14T12:02:41.931Z
-PASS  engine: abcjs is loaded from this site (vendor/abcjs.js), not a CDN  http://127.0.0.1:41091/vendor/abcjs.js
+server http://127.0.0.1:43793/  viewports 1440x900 and 390x844  chrome headless  2026-12-14T12:03:40.151Z
+PASS  engine: abcjs is loaded from this site (vendor/abcjs.js), not a CDN  http://127.0.0.1:43793/vendor/abcjs.js
 PASS  engine: abcjs 6.4.4 basic  abcjs-basic v6.4.4
 PASS  map: the notation panel is not shown on the map
 PASS  teams: the notation panel is not shown on Teams
