@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chord Crew — class sync probe</title>
+<style>
+  :root { color-scheme: dark; --bg:#080713; --ink:#f4efff; --dim:#a9a3c4; --line:#32304a; --good:#69d47c; --fair:#f0cc38; --poor:#ff6c5c; --card:#14122a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 20px/1.35 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: .02em; }
+  p { margin: 8px 0; color: var(--dim); }
+  #grade { font-size: clamp(42px, 12vw, 78px); font-weight: 800; line-height: 1; margin: 20px 0 8px; }
+  #grade.good { color: var(--good); } #grade.fair { color: var(--fair); } #grade.poor { color: var(--poor); } #grade.wait { color: var(--dim); font-size: clamp(28px, 8vw, 44px); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 12px 0 18px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-height: 92px; }
+  .box b { display: block; font-size: 30px; color: var(--ink); }
+  .box span { font-size: 14px; color: var(--dim); }
+  #msg { min-height: 54px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  #startmsg { min-height: 72px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  button { width: 100%; min-height: 58px; margin: 14px 0 8px; border: 0; border-radius: 12px; background: #f0cc38; color: #15121f; font: 700 20px system-ui, sans-serif; }
+  .hint { font-size: 15px; }
+  @media (max-width: 430px) { .grid { grid-template-columns: repeat(3, minmax(0,1fr)); } .box { padding: 10px; } .box b { font-size: 24px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Class sync probe</h1>
+  <p>Each device opens this page. The server clock tells you whether a shared start and team Harmony are realistic on this Wi-Fi.</p>
+  <div id="grade" class="wait">connecting…</div>
+  <p id="status">Connecting to the class clock…</p>
+  <div class="grid" aria-live="polite">
+    <div class="box"><b id="rtt">–</b><span>round trip (ms)</span></div>
+    <div class="box"><b id="jitter">–</b><span>jitter (ms)</span></div>
+    <div class="box"><b id="offset">–</b><span>offset (ms)</span></div>
+  </div>
+  <p id="msg">Warming up.</p>
+  <button id="start" type="button">Send a test start (one device only)</button>
+  <p id="startmsg">Press the button on one device, then compare the number shown here with the other devices. It should be about 2000 ms (the 2-second lead).</p>
+  <p class="hint">Good: round trip ≤20 ms and jitter ≤10 ms. Fair: ≤50 / ≤25. Poor: over either. These thresholds are unproven for the room; the point of this page is to measure the room, not to assume it.</p>
+</main>
+<script type="module" src="probe.js"></script>
+</body>
+</html>

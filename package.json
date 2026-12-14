@@ -14,7 +14,8 @@
     "class-browser": "node tools/class-browser.mjs",
     "intro-check": "node tools/intro-check.mjs",
     "intro-movement": "node tools/intro-movement-check.mjs",
-    "battle-notation": "node tools/battle-notation-check.mjs"
+    "battle-notation": "node tools/battle-notation-check.mjs",
+    "probe-check": "node tools/probe-check.mjs"
   },
   "engines": { "node": ">=22" },
   "dependencies": { "ws": "^8.18.0" }

@@ -1,0 +1,7 @@
+server http://127.0.0.1:43855/  chrome headless
+PASS  probe: grades the link after 12 pings
+PASS  probe: localhost grades GOOD with numbers shown  grade=GOOD rtt=0 jitter=0.6 offset=0
+PASS  probe: message explains what the grade allows in class
+PASS  probe: test start shows the lead received near 2000 ms  lead=1999 ms  "This device saw 1999 ms left before the shared start (expected ≈2000 ms). Compare with the other devices: the spread between them is roughly the shared-start unfairness."
+PASS  probe: no browser errors
+5/5 checks passed
