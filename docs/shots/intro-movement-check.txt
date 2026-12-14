@@ -1,4 +1,4 @@
-server http://127.0.0.1:46011/  chrome headless  1440x900 keyboard, 390x844 touch
+server http://127.0.0.1:42175/  chrome headless  1440x900 keyboard, 390x844 touch
 PASS  page: ready
 PASS  speed: 110 px/s in all 8 directions, diagonals included  up 110.00 | up-right 110.00 | right 110.00 | down-right 110.00 | down 110.00 | down-left 110.00 | left 110.00 | up-left 110.00
 PASS  facing: arrows and WASD combos give 8 distinct facings and move that way  ArrowUp=up ArrowUp+ArrowRight=up-right ArrowRight=right ArrowDown+ArrowRight=down-right ArrowDown=down ArrowDown+ArrowLeft=down-left ArrowLeft=left ArrowUp+ArrowLeft=up-left w+d=up-right s+a=down-left
@@ -15,10 +15,10 @@ PASS  wall: Bram stops flush at the left wall (x = 30) and does not walk in plac
 PASS  wall: and flush at the top (y = 64)
 PASS  wall: Quinn flush at the right wall and bottom (x = 370, y = 236)  x=370 y=236
 PASS  collision: no hero overlaps a solid after all of the above
-PASS  walk cycle: one footstep every 14 px walked (bob toggles on that cadence)  13 toggles over 198.0 px (expect ~14.1)
+PASS  walk cycle: one footstep every 14 px walked (bob toggles on that cadence)  14 toggles over 198.0 px (expect ~14.1)
 PASS  walk cycle: standing still has both feet down
 PASS  pose: up-facings use the back view, left-facings are mirrored, all 8 map correctly  11111111
-PASS  switch: key 2 counts one switch, the ring pulse draws then fades  229 floor pixels differ between 0.11 s and 0.9 s after the switch
+PASS  switch: key 2 counts one switch, the ring pulse draws then fades  224 floor pixels differ between 0.11 s and 0.9 s after the switch
 PASS  switch: tapping Quinn on the canvas selects the fifth  active=fifth
 PASS  switch: tapping empty floor leaves the active hero alone
 PASS  switch: re-selecting the active hero does not count or pulse again
