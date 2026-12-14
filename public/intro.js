@@ -2,13 +2,13 @@
 // to unite the party and make the C major chord. The treble staff is real notation (vendored abcjs).
 (() => {
 const CC = globalThis.CC, $ = id => document.getElementById(id);
-const ART = CC.art, P = ART.PAL, THEORY = CC.theory;
+const ART = CC.art, P = ART.PAL, THEORY = CC.theory, WALK = CC.walk;
 
 // Logical room size; the canvas is scaled by CSS with image-rendering: pixelated.
-const W = 400, H = 260, WALL = 14, SPEED = 110;
-const HERO_R = 10, STONE_RX = 17, STONE_RY = 14;
-const MIN_X = WALL + 16, MAX_X = W - WALL - 16;
-const MIN_Y = WALL + 50, MAX_Y = H - WALL - 10;
+// Geometry, speed and collision live in walk.js (pure, tested in test/walk.test.js); this file draws and wires.
+const ROOM = WALK.ROOM, { W, H, WALL } = ROOM;
+const FACE_GRACE = 0.07;                                   // seconds a diagonal facing survives one key being lifted first
+const STEP = 1 / 120;                                      // fixed simulation step: same walk at 30, 60 or 144 fps
 
 // The chord comes from the game's own theory module: root C, third E, fifth G.
 const CHORD = THEORY.chord('C');
@@ -27,13 +27,9 @@ const NOTES = CHORD.parts.map((p, i) => {
 const NOTE_BY_ROLE = Object.fromEntries(NOTES.map(n => [n.role, n]));
 
 // Three stones in a row, the heroes start just above their own stone.
-const STONES = NOTES.map((n, i) => ({ ...n, x: 88 + i * 112, y: 195 }));
+const STONES = NOTES.map((n, i) => ({ ...n, x: ROOM.stones[i].x, y: ROOM.stones[i].y }));
 const START_X = STONES.map(s => s.x);
-const OBSTACLES = [
-  { x: 132, y: 138, w: 28, h: 28 },        // pillar, left of Tia's path
-  { x: 240, y: 138, w: 28, h: 28 },        // pillar, right of Tia's path
-  { x: 178, y: 18,  w: 44, h: 30 },        // altar door at the top (opens on unite)
-];
+const OBSTACLES = ROOM.obstacles;
 
 // ---------- pixel helpers ----------
 const abgr = hex => { const n = parseInt(hex.slice(1), 16); return (0xff000000 | ((n & 255) << 16) | ((n & 0xff00)) | (n >> 16)) >>> 0; };
@@ -46,9 +42,14 @@ function makeBack(buf, role) {
   const skin = new Set(P.skin.map(abgr));
   const paint = abgr({ root: P.orange[2], third: P.violet[2], fifth: P.wood[2] }[role]);
   const headBottom = Math.floor(c.height * 0.64);
+  // From behind there are no eyes, brows or mouth: inside the face (middle of the sprite, the rows that held skin) they take the hair colour too.
+  const features = new Set([P.white, P.ink[0], P.red[2], P.red[3], P.orange[1]].map(abgr));
+  let top = headBottom, bottom = 0;
+  for (let y = 0; y < headBottom; y++) for (let px = 0; px < c.width; px++) if (skin.has(u[y * c.width + px])) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
   for (let y = 0; y < headBottom; y++) for (let px = 0; px < c.width; px++) {
     const k = y * c.width + px;
     if (skin.has(u[k])) u[k] = paint;
+    else if (y >= top && y <= bottom && Math.abs(px - c.width / 2) <= 8 && features.has(u[k])) u[k] = paint;
   }
   x.putImageData(img, 0, 0);
   return c;
@@ -97,12 +98,16 @@ ROLES.forEach((role, i) => {
   const front = ART.hero(role);
   heroes[role] = {
     role, name: ROLE_META[role].name, note: NOTE_BY_ROLE[role].note, spec: NOTE_BY_ROLE[role].spec,
-    x: START_X[i], y: 100, facing: 'down', moving: false, phase: 0,
+    x: START_X[i], y: ROOM.homeY, facing: 'down', moving: false,
+    stride: 0, odo: 0, switchAt: -9, narrowT: 0,           // stride: px walked since the last stop (drives the step bob); odo: px walked in total
     sprite: front.c, spriteW: front.w, spriteH: front.h, back: makeBack(front, role),
-    home: { x: START_X[i], y: 100 },
+    home: { x: START_X[i], y: ROOM.homeY },
   };
 });
-const held = new Set();
+let simTime = 0, switches = 0;
+const keysDown = new Map();     // key -> direction, so w and ArrowUp can be held together and released one at a time
+const padHeld = new Map();      // pointerId -> pad direction (or null in a gap): one finger slides, two fingers mix
+const activeDirs = () => [...keysDown.values(), ...[...padHeld.values()].filter(Boolean)];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- DOM: party buttons, legend, chips ----------
@@ -122,16 +127,35 @@ function buildUi() {
     const b = ev.target.closest('button[data-hero]');
     if (b) selectHero(b.dataset.hero);
   });
-  // Hold-to-walk touch pad (pointer events cover touch, pen and mouse).
-  $('pad').querySelectorAll('button[data-dir]').forEach(btn => {
-    const dir = btn.dataset.dir;
-    const down = ev => { ev.preventDefault(); held.add(dir); btn.setAttribute('aria-pressed', 'true'); wakeAudio(); };
-    const up = ev => { if (ev) ev.preventDefault(); held.delete(dir); btn.setAttribute('aria-pressed', 'false'); };
-    btn.addEventListener('pointerdown', down);
-    btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointercancel', up);
-    btn.addEventListener('pointerleave', up);
-    btn.addEventListener('contextmenu', ev => ev.preventDefault());
+  // Touch pad: eight buttons. Press and hold to walk; slide the thumb across the pad to change direction;
+  // a second finger on another button mixes (up + right = up-right). Pointer events cover touch, pen and mouse.
+  const pad = $('pad');
+  const paintPad = () => {
+    const on = new Set(padHeld.values());
+    pad.querySelectorAll('button[data-dir]').forEach(b => b.setAttribute('aria-pressed', String(on.has(b.dataset.dir))));
+  };
+  const dirAt = (x, y) => document.elementFromPoint(x, y)?.closest('#pad button[data-dir]')?.dataset.dir || null;
+  pad.addEventListener('pointerdown', ev => {
+    const b = ev.target.closest('button[data-dir]');
+    if (!b) return;
+    ev.preventDefault();
+    try { b.releasePointerCapture(ev.pointerId); } catch (e) { /* touch captures implicitly; this lets the thumb slide to a neighbour */ }
+    padHeld.set(ev.pointerId, b.dataset.dir); paintPad(); wakeAudio();
+  });
+  addEventListener('pointermove', ev => {
+    if (!padHeld.has(ev.pointerId)) return;
+    const d = dirAt(ev.clientX, ev.clientY);
+    if (d !== padHeld.get(ev.pointerId)) { padHeld.set(ev.pointerId, d); paintPad(); }
+  });
+  const lift = ev => { if (padHeld.delete(ev.pointerId)) { paintPad(); wakeAudio(); } };   // wakeAudio again: iOS counts the lift as the gesture
+  addEventListener('pointerup', lift);
+  addEventListener('pointercancel', lift);
+  pad.addEventListener('contextmenu', ev => ev.preventDefault());
+  // Tap a hero on the canvas to take control of it (same as 1 / 2 / 3).
+  room.addEventListener('pointerdown', ev => {
+    const r = room.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+    const hit = ROLES.map(k => heroes[k]).filter(h => Math.abs(x - h.x) <= 18 && y <= h.y + 6 && y >= h.y - h.spriteH).sort((a, b) => b.y - a.y)[0];
+    if (hit) selectHero(hit.role);
   });
   $('replay').addEventListener('click', () => { wakeAudio(); playChord(); });
   $('reset').addEventListener('click', resetRoom);
@@ -139,19 +163,19 @@ function buildUi() {
 
 function selectHero(role) {
   if (!heroes[role] || state.active === role) return;
-  state.active = role;
+  state.active = role; switches += 1;
+  heroes[role].switchAt = performance.now() / 1000;      // the ring pulse in drawHero starts here
   $('party').querySelectorAll('button[data-hero]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hero === role)));
   refreshUi();
 }
 
 // ---------- keyboard ----------
-const KEYDIR = {
-  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-  w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
-};
+const KEYDIR = { arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+const keyName = ev => ev.key.toLowerCase();
 addEventListener('keydown', ev => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if (KEYDIR[ev.key]) { ev.preventDefault(); held.add(KEYDIR[ev.key]); wakeAudio(); return; }
+  const dir = KEYDIR[keyName(ev)];
+  if (dir) { ev.preventDefault(); keysDown.set(keyName(ev), dir); wakeAudio(); return; }
   if (ev.key === '1') { ev.preventDefault(); selectHero('root'); return; }
   if (ev.key === '2') { ev.preventDefault(); selectHero('third'); return; }
   if (ev.key === '3') { ev.preventDefault(); selectHero('fifth'); return; }
@@ -161,8 +185,11 @@ addEventListener('keydown', ev => {
     selectHero(ROLES[(i + (ev.shiftKey ? -1 : 1) + ROLES.length) % ROLES.length]);
   }
 });
-addEventListener('keyup', ev => { if (KEYDIR[ev.key]) held.delete(KEYDIR[ev.key]); });
-addEventListener('blur', () => { held.clear(); $('pad')?.querySelectorAll('button[data-dir]').forEach(b => b.setAttribute('aria-pressed', 'false')); });
+addEventListener('keyup', ev => { keysDown.delete(keyName(ev)); });
+// Lose focus (alt-tab, a dialog, a tab switch) with a key down and no keyup arrives: drop everything held.
+const releaseAll = () => { keysDown.clear(); padHeld.clear(); $('pad')?.querySelectorAll('button[data-dir]').forEach(b => b.setAttribute('aria-pressed', 'false')); };
+addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
 
 // ---------- Web Audio: C major (C4 E4 G4) ----------
 let ac = null;
@@ -199,54 +226,39 @@ function playChord() {
   return true;
 }
 
-// ---------- collision and stone matching ----------
-function blocked(x, y) {
-  if (x < MIN_X || x > MAX_X || y < MIN_Y || y > MAX_Y) return true;
-  for (const o of OBSTACLES) {
-    if (x + HERO_R > o.x && x - HERO_R < o.x + o.w && y - 6 > o.y && y + 4 < o.y + o.h) return true;
-  }
-  return false;
-}
-function onStone(role) {
-  const h = heroes[role], s = STONES.find(st => st.role === role);
-  return Math.abs(h.x - s.x) <= STONE_RX && Math.abs(h.y - s.y) <= STONE_RY;
-}
-function standingStone(role) {
-  const h = heroes[role];
-  return STONES.find(s => Math.abs(h.x - s.x) <= STONE_RX && Math.abs(h.y - s.y) <= STONE_RY) || null;
-}
+// ---------- stone matching (collision itself is WALK.step: feet box vs walls and pillars) ----------
+const onStone = role => WALK.onStone(heroes[role], STONES.find(st => st.role === role), ROOM);
+const standingStone = role => STONES.find(s => WALK.onStone(heroes[role], s, ROOM)) || null;
 
-// ---------- update ----------
-function update(dt) {
-  const h = heroes[state.active];
-  let dx = 0, dy = 0;
-  if (held.has('left')) dx -= 1;
-  if (held.has('right')) dx += 1;
-  if (held.has('up')) dy -= 1;
-  if (held.has('down')) dy += 1;
-  if (dx || dy) {
-    const len = Math.hypot(dx, dy);
-    dx /= len; dy /= len;
-    if (Math.abs(dx) > Math.abs(dy)) h.facing = dx > 0 ? 'right' : 'left';
-    else h.facing = dy > 0 ? 'down' : 'up';
-    const step = SPEED * dt;
-    const nx = h.x + dx * step;
-    if (!blocked(nx, h.y)) h.x = nx;
-    const ny = h.y + dy * step;
-    if (!blocked(h.x, ny)) h.y = ny;
-    h.moving = true;
-    h.phase += dt * 11;
+// ---------- update: a fixed 1/120 s step, so the walk is the same at any frame rate ----------
+function simulate(dt, dirs = activeDirs()) {
+  const h = heroes[state.active], w = WALK.wish(dirs);
+  simTime += dt;
+  if (w.facing) {
+    // Facing follows the input, even when a wall stops the hero. Two keys are never lifted in the same millisecond:
+    // when a diagonal narrows to one of its own halves, hold the diagonal facing for FACE_GRACE so a release reads as a diagonal.
+    if (h.facing.includes('-') && h.facing !== w.facing && h.facing.split('-').includes(w.facing) && h.narrowT < FACE_GRACE) h.narrowT += dt;
+    else { h.facing = w.facing; h.narrowT = 0; }
+    const d = WALK.step(h, w, dt, ROOM);
+    h.moving = d > 1e-3;
+    h.odo += d;
+    h.stride = h.moving ? h.stride + d : 0;         // walking in place against a wall is not a walk cycle
   } else {
     h.moving = false;
-    h.phase = 0;
+    h.stride = 0;
     // Let go on your own stone: settle onto its centre so the chord reads cleanly.
     const s = STONES.find(st => st.role === h.role);
-    if (Math.abs(h.x - s.x) <= STONE_RX && Math.abs(h.y - s.y) <= STONE_RY) {
-      const k = Math.min(1, dt * 12);
+    if (WALK.onStone(h, s, ROOM)) {
+      const k = 1 - Math.exp(-dt * 14);
       h.x += (s.x - h.x) * k;
       h.y += (s.y - h.y) * k;
     }
   }
+}
+let acc = 0;
+function update(dt) {
+  acc += Math.min(0.1, dt);
+  while (acc >= STEP) { simulate(STEP); acc -= STEP; }
   // Did all three matching heroes reach their stones?
   if (!state.united && ROLES.every(onStone)) unite();
   refreshUi();
@@ -266,7 +278,7 @@ function resetRoom() {
   state.united = false;
   ROLES.forEach(role => {
     const h = heroes[role];
-    h.x = h.home.x; h.y = h.home.y; h.facing = 'down'; h.moving = false; h.phase = 0;
+    h.x = h.home.x; h.y = h.home.y; h.facing = 'down'; h.moving = false; h.stride = 0; h.switchAt = -9;
   });
   state.active = 'root';
   $('unite').hidden = true;
@@ -312,7 +324,7 @@ ctx.imageSmoothingEnabled = false;
 function drawStone(s, now) {
   const lit = state.united || onStone(s.role);
   const pulse = lit && !reducedMotion ? (Math.sin(now * 4) * 0.5 + 0.5) : 0;
-  const cx = s.x, cy = s.y + 6;
+  const cx = s.x, cy = s.y;
   ctx.save();
   // Pedestal disc
   ctx.fillStyle = P.ink[0];
@@ -335,44 +347,61 @@ function drawStone(s, now) {
   ctx.fillText(s.note, cx + 1, cy + 3);
   ctx.fillStyle = lit ? P.white : s.spec;
   ctx.fillText(s.note, cx, cy + 2);
-  // Role caption under the stone
+  // Caption under the stone: the note and the role, so the letter is still readable when a hero stands on the plate.
   ctx.font = '7px "Press Start 2P", monospace';
   ctx.fillStyle = lit ? P.gold4 : P.st4;
-  ctx.fillText(s.role.toUpperCase(), cx, s.y + 32);
+  ctx.fillText(`${s.note} · ${s.role.toUpperCase()}`, cx, s.y + 26);
   ctx.restore();
 }
 
-function drawHero(h) {
-  const spr = h.facing === 'up' ? h.back : h.sprite;
-  const sw = h.spriteW, sh = h.spriteH;
-  const bob = h.moving && !reducedMotion && (Math.floor(h.phase / Math.PI) & 1) ? -1 : 0;
-  const dx = Math.round(h.x), dy = Math.round(h.y + bob);
-  // shadow
+const UNIT = Object.fromEntries(Object.entries(WALK.DIR).map(([k, [x, y]]) => [k, [x / Math.hypot(x, y), y / Math.hypot(x, y)]]));
+
+// Which sprite and which foot: 8 facings = front or back view x flipped or not x the floor arrow. One footstep per STRIDE px.
+const pose = h => ({
+  back: h.facing.startsWith('up'), flip: h.facing.endsWith('left'),
+  footUp: h.moving && !reducedMotion && (Math.floor(h.stride / ROOM.STRIDE) & 1) === 1,
+});
+
+function drawHero(h, now) {
+  const active = h.role === state.active, ramp = ROLE_META[h.role].ramp;
+  const { back: up, flip: left, footUp } = pose(h);
+  const spr = up ? h.back : h.sprite, sw = h.spriteW, sh = h.spriteH;
+  const fx = Math.round(h.x), fy = Math.round(h.y), dy = footUp ? fy - 1 : fy;
+  // shadow (narrower while a foot is up)
   ctx.fillStyle = 'rgba(5,4,15,.5)';
-  ctx.beginPath(); ctx.ellipse(dx, Math.round(h.y) + 1, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
-  // selection ring under the active hero
-  if (h.role === state.active) {
-    ctx.strokeStyle = ROLE_META[h.role].ramp[3];
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(dx, Math.round(h.y) + 1, 14, 6, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(fx, fy + 1, footUp ? 10 : 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+  // selection ring under the active hero, and a ring that opens out when control moves to it
+  if (active) {
+    ctx.strokeStyle = ramp[3]; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(fx, fy + 1, 15, 7, 0, 0, Math.PI * 2); ctx.stroke();
+    const t = now - h.switchAt;
+    if (t >= 0 && t < 0.5) {
+      const grow = reducedMotion ? 10 : 4 + t * 44;
+      ctx.save(); ctx.globalAlpha = 1 - t / 0.5; ctx.strokeStyle = P.white; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(fx, fy + 1, 15 + grow, 7 + grow * 0.45, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
   }
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  if (h.facing === 'left') {
-    ctx.translate(dx, 0); ctx.scale(-1, 1);
-    ctx.drawImage(spr, -Math.round(sw / 2), dy - sh);
-  } else {
-    ctx.drawImage(spr, dx - Math.round(sw / 2), dy - sh);
-  }
+  if (left) { ctx.translate(fx, 0); ctx.scale(-1, 1); ctx.drawImage(spr, -Math.round(sw / 2), dy - sh); }
+  else ctx.drawImage(spr, fx - Math.round(sw / 2), dy - sh);
   ctx.restore();
-  // A small facing tick on the floor, so up/down reads as clearly as left/right.
-  const [fx, fy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[h.facing];
-  ctx.fillStyle = ROLE_META[h.role].ramp[3];
-  const tx = dx + fx * 18, ty = Math.round(h.y) + 4 + fy * 12;
-  ctx.beginPath();
-  if (fx) { ctx.moveTo(tx + fx * 5, ty); ctx.lineTo(tx, ty - 4); ctx.lineTo(tx, ty + 4); }
-  else { ctx.moveTo(tx, ty + fy * 5); ctx.lineTo(tx - 4, ty); ctx.lineTo(tx + 4, ty); }
-  ctx.closePath(); ctx.fill();
+  // facing arrow on the floor, pointing the way the hero is looking (8 directions)
+  const [ux, uy] = UNIT[h.facing], ax = fx + ux * 21, ay = fy + 3 + uy * 11;
+  ctx.save(); ctx.globalAlpha = active ? 1 : 0.6; ctx.fillStyle = ramp[4]; ctx.strokeStyle = P.ink[0]; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(ax + ux * 5, ay + uy * 5); ctx.lineTo(ax - uy * 4, ay + ux * 4); ctx.lineTo(ax + uy * 4, ay - ux * 4); ctx.closePath(); ctx.stroke(); ctx.fill();
+  ctx.restore();
+  // name tag over the active hero: readable from the back of the room
+  if (active) {
+    const nb = reducedMotion ? 0 : Math.round(Math.sin(now * 5));
+    const ty = Math.max(3, fy - sh - 15), label = h.name.toUpperCase(), tw = label.length * 8 + 8;
+    ctx.fillStyle = P.ink[0]; ctx.fillRect(fx - tw / 2 - 1, ty - 1, tw + 2, 12);
+    ctx.fillStyle = ramp[3]; ctx.fillRect(fx - tw / 2, ty, tw, 10);
+    ctx.fillStyle = P.ink[0]; ctx.font = '8px "Press Start 2P", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, fx, ty + 5);
+    ctx.fillStyle = ramp[3];
+    ctx.beginPath(); ctx.moveTo(fx - 4, ty + 11); ctx.lineTo(fx + 4, ty + 11); ctx.lineTo(fx, ty + 16 + nb); ctx.closePath(); ctx.fill();
+  }
 }
 
 function draw(now) {
@@ -400,7 +429,7 @@ function draw(now) {
   // stones, then heroes back-to-front
   for (const s of STONES) drawStone(s, now);
   const order = ROLES.map(r => heroes[r]).sort((a, b) => a.y - b.y);
-  for (const h of order) drawHero(h);
+  for (const h of order) drawHero(h, now);
 }
 
 // ---------- the staff (vendored abcjs) ----------
@@ -490,17 +519,22 @@ refreshUi();
 CC.intro = {
   get state() {
     return {
-      active: state.active, united: state.united, chordPlays: state.chordPlays,
+      active: state.active, united: state.united, chordPlays: state.chordPlays, switches, time: simTime,
+      padHeld: activeDirs(),
       lastChord: state.lastChord.slice(), audio: state.audio,
       notation: !!document.querySelector('#staff svg'),
       chordSymbol: CHORD.sym,
       heroes: Object.fromEntries(ROLES.map(r => [r, {
         x: Math.round(heroes[r].x), y: Math.round(heroes[r].y),
-        facing: heroes[r].facing, onStone: onStone(r),
+        facing: heroes[r].facing, moving: heroes[r].moving, odo: Math.round(heroes[r].odo * 100) / 100,
+        fx: Math.round(heroes[r].x * 100) / 100, fy: Math.round(heroes[r].y * 100) / 100, onStone: onStone(r),
       }])),
     };
   },
   selectHero, playChord, reset: resetRoom,
+  pose: role => pose(heroes[role]),
+  // Deterministic walking for checks: runs the same simulate() the animation loop runs, with the given directions.
+  advance(seconds, dirs = []) { for (let t = 0; t < seconds - 1e-9; t += STEP) simulate(Math.min(STEP, seconds - t), dirs); if (!state.united && ROLES.every(onStone)) unite(); refreshUi(); },
   notes: NOTES.map(n => ({ role: n.role, label: n.label, freq: Math.round(n.freq * 100) / 100, hero: n.hero })),
 };
 })();

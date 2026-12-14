@@ -1,0 +1,40 @@
+server http://127.0.0.1:46011/  chrome headless  1440x900 keyboard, 390x844 touch
+PASS  page: ready
+PASS  speed: 110 px/s in all 8 directions, diagonals included  up 110.00 | up-right 110.00 | right 110.00 | down-right 110.00 | down 110.00 | down-left 110.00 | left 110.00 | up-left 110.00
+PASS  facing: arrows and WASD combos give 8 distinct facings and move that way  ArrowUp=up ArrowUp+ArrowRight=up-right ArrowRight=right ArrowDown+ArrowRight=down-right ArrowDown=down ArrowDown+ArrowLeft=down-left ArrowLeft=left ArrowUp+ArrowLeft=up-left w+d=up-right s+a=down-left
+PASS  keys: releasing one key of a diagonal leaves the other walking (up)  facing=up held=up
+PASS  keys: w and ArrowUp held together, releasing w keeps walking  held=up
+PASS  diagonal: real keys down+right walk equal x and y (45 degrees)  dx 23.33 dy 23.33
+PASS  diagonal: real keys cover the same ground per second as straight (distance / sim time, keys held)  110.00 px/s
+PASS  facing: a diagonal released key by key (ms apart) still reads as the diagonal  facing=down-right
+PASS  pillar: Bram walking right stops flush at the left pillar face (x = 132 - 11 = 121)  x=121
+PASS  pillar: pushing diagonally into the face slides along it and does not enter  x=121 y 151.7 -> 163.37
+PASS  pillar: Tia walks between the pillars and stops flush on each side (229 and 171)  right 229, left 171
+PASS  pillar: from above, Bram stops flush on the pillar top (feet y = 138 - 3 = 135)  y=135 x=146.3
+PASS  wall: Bram stops flush at the left wall (x = 30) and does not walk in place  x=30 moving=false facing=left
+PASS  wall: and flush at the top (y = 64)
+PASS  wall: Quinn flush at the right wall and bottom (x = 370, y = 236)  x=370 y=236
+PASS  collision: no hero overlaps a solid after all of the above
+PASS  walk cycle: one footstep every 14 px walked (bob toggles on that cadence)  13 toggles over 198.0 px (expect ~14.1)
+PASS  walk cycle: standing still has both feet down
+PASS  pose: up-facings use the back view, left-facings are mirrored, all 8 map correctly  11111111
+PASS  switch: key 2 counts one switch, the ring pulse draws then fades  229 floor pixels differ between 0.11 s and 0.9 s after the switch
+PASS  switch: tapping Quinn on the canvas selects the fifth  active=fifth
+PASS  switch: tapping empty floor leaves the active hero alone
+PASS  switch: re-selecting the active hero does not count or pulse again
+PASS  shots: 8-facing contact sheet saved (Tia, each arrow and diagonal)
+PASS  diagonal: Quinn mid-walk up-left is moving, facing up-left  facing=up-left
+PASS  touch layout: eight pad buttons, each at least 44 px, whole pad and hero buttons inside 390x844 with no sideways scroll
+PASS  touch layout: the room canvas does not trap page scrolling (touch-action auto), the pad does (none)
+PASS  touch: holding the down button walks and lights the button  odo 0 -> 38.5
+PASS  touch: sliding the same finger onto down-right turns the hero to down-right  facing=down-right held=down-right
+PASS  touch: lifting the finger stops the hero and clears the pad
+PASS  touch: two fingers (down + right) make a diagonal  facing=down-right dx 23.330000000000013 dy 23.33
+PASS  touch: lifting one of the two fingers keeps the other direction (down)  held=down
+PASS  touch: dragging the finger off the pad stops the hero (no runaway walk)
+PASS  touch: tapping the Tia button switches the active hero
+PASS  touch: tapping Quinn on the canvas switches to Quinn
+PASS  touch: a touch-only route puts Bram on C, Tia on E, Quinn on G and unites the party with the C major chord  root:true third:true fifth:true
+PASS  console: no page errors
+
+37/37 checks passed

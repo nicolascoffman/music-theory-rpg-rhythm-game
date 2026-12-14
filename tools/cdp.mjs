@@ -38,6 +38,7 @@ export async function launch({ port = 9333 } = {}) {
     async hold(key, ms) { await page.keyDown(key); await sleep(ms); await page.keyUp(key); },
     async shot(file, { full = false } = {}) { const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full }); fs.writeFileSync(file, Buffer.from(r.data, 'base64')); return file; },
     async waitFor(expr, ms = 30000) { const end = Date.now() + ms; while (Date.now() < end) { if (await page.eval(expr)) return true; await sleep(250); } return false; },
+    send,
     sleep,
     async close() { try { await send('Browser.close'); } catch (e) { /* gone */ } ws.close(); proc.kill(); },
   };
