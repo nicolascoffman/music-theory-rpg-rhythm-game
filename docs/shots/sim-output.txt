@@ -1,5 +1,6 @@
+# $ node server/server.js (PORT=8099) & URL=ws://localhost:8099 node server/sim.js   -- the original 2 parties x 3 laptops, after the class-ready server changes
 clock offsets (ms): 0.0 0.0 0.0 0.0 0.0 0.0  best rtt: 0 ms
-boss defeated by party B
+boss defeated by party A
 party A: 16/16 made, 16 Harmony
-party B: 6/16 made, 2 Harmony
+party B: 10/16 made, 2 Harmony
 boss: 0.0 / 200 HP, defeated: true

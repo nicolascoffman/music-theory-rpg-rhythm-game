@@ -1,0 +1,149 @@
+# Class simulator, saved output. 25 WebSocket clients (1 projector + 8 teams x 3 laptops) against a real server/server.js, localhost.
+# Run on 2026-12-14T03:28Z on commit 3960969 plus this slice's working tree. Not a real class: no school Wi-Fi.
+
+$ node tools/class-sim.mjs
+class-sim  seed 1  server http://127.0.0.1:37231 (own process, own LOGS_DIR)  Floor 1 Novice, 16 judged chords, window 150 ms
+PASS  25 WebSocket clients connected: 1 viewer + 8 teams x 3 laptops  25 open
+      clocks: best rtt 0-0 ms, jitter up to 3.2 ms, offsets 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 (localhost: a server clock, not Wi-Fi)
+PASS  lobby: 8 distinct party labels, Team 1 ... Team 8  Team 1, Team 2, Team 3, Team 4, Team 5, Team 6, Team 7, Team 8
+PASS  lobby: every team has exactly root, third and fifth
+PASS  server health says server clock
+PASS  load: all 25 clients receive one load for Floor 1 Novice with the same seed
+PASS  boss: one shared boss, 800 HP at load, announced to all 25 clients  hp 800 / 800
+PASS  start: every one of the 25 clients gets exactly one start, with the same shared time
+PASS  drop: Team 4's fifth disconnected mid-run and the run kept going
+
+      team    spread  made half miss unreported  Harmony  crit   matches the sim's own expectation
+      Team 1  ±4       16    0    0          0       16    16   yes
+      Team 2  ±8       16    0    0          0       16    16   yes
+      Team 3  ±14      16    0    0          0       16    16   yes
+      Team 4  ±20       3   13    0          0        1     3   yes
+      Team 5  ±30      14    2    0          0        5    14   yes
+      Team 6  ±45      14    1    0          1        2    14   yes
+      Team 7  ±70      10    6    0          0        2    10   yes
+      Team 8  ±120      8    7    1          0        0     1   yes
+      (miss = the server saw only a wrong note; unreported = nobody sent anything, so the server never heard of the chord; both are misses)
+
+PASS  chords resolve per party: no laptop ever receives another team's chord, and every chord names a real team  368 chord messages to laptops, 127 to the projector
+PASS  chords: every team's made / half / miss / Harmony / crit / damage, chord by chord, equals the sim's own expectation
+PASS  chords: Team 1 (tight) all made with Harmony; Team 8 (loose) fewer Harmony, with a wrong note counted as a miss  Team 1 16/16 Harmony, Team 8 0/16
+PASS  drop: after the fifth left, Team 4's chords are half (the missing part counts as a miss), never made, never Harmony  Team 4 from chord 3 on: 13 chords, 0 made, 13 half
+PASS  drop: the other seven teams lost nothing (each resolved every chord they played)
+PASS  boss: a single health bar, HP only goes down, and all 24 live clients end on the same HP and dead state  70 updates, final 0/800/true
+PASS  boss: final HP equals 800 minus the damage the sim computed itself  server 0, sim 0.00 (total damage offered 1469.7), dead true, last hit by Team 5
+PASS  boss: it did not freeze when Team 4's fifth dropped (still alive at the drop, and HP kept falling after it)  HP at the drop 495.43, then 45 more updates (40 from other teams) down to 0; defeated 2493 ms after the drop
+PASS  late join: a returning fifth and a ninth team joined mid-run and appear in the lobby (3 members in Team 4, 9 teams)  9 teams
+PASS  late join: run 1's results were not disturbed (identical to the sim's expectation above) and the late laptops got no start for it
+PASS  board: 8 team rows in /api/leaderboard, Team 1 ... Team 8, and never a Solo row  Team 5:97 Team 1:100 Team 7:91 Team 2:100 Team 4:98 Team 6:93 Team 3:99 Team 8:71
+PASS  board: team-only: rows carry exactly the team-row fields, no name, email or student, and 3 bad posts were refused  3 refused
+PASS  board: each team's row is the best of its laptops (three laptops post, last-writer-wins would lose it)  1:100 2:100 3:99 4:98 5:97 6:93 7:91 8:71
+PASS  board: ranked 8 teams, and every client was sent the same board
+      ranking: 1. Team 1 85.4   1. Team 2 85.4   3. Team 3 84.9   4. Team 5 64.6   5. Team 4 58.2   6. Team 6 57.4   7. Team 7 56.3   8. Team 8 41.5
+      (podium bridge not run: set PODIUM_URL to a throwaway podium to check it)
+PASS  end: the teacher's end reaches all clients with the final boss HP and dead state  HP 0 / 800, defeated true
+PASS  next run: the late laptops get the load, and the boss is sized for nine teams (900 HP)  boss 900 / 900
+PASS  next run: the late laptops receive this run's start, with the same shared time as everyone
+PASS  next run: all nine teams made every chord, Team 4 with its returned fifth (Harmony), Team 9 alone with its single part  Team 4: 6/6 made with Harmony; Team 9: 6/6 made
+PASS  next run: one boss, 900 HP at start, announced to all 26 live clients  final 0 / 900
+PASS  privacy: no per-part timing, name or email in anything any of the 27 clients received
+
+28 of 28 class-sim checks passed (seed 1)
+[exit 0]
+
+$ SEED=2 node tools/class-sim.mjs
+class-sim  seed 2  server http://127.0.0.1:36731 (own process, own LOGS_DIR)  Floor 1 Novice, 16 judged chords, window 150 ms
+PASS  25 WebSocket clients connected: 1 viewer + 8 teams x 3 laptops  25 open
+      clocks: best rtt 0-0 ms, jitter up to 3.6 ms, offsets 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 (localhost: a server clock, not Wi-Fi)
+PASS  lobby: 8 distinct party labels, Team 1 ... Team 8  Team 1, Team 2, Team 3, Team 4, Team 5, Team 6, Team 7, Team 8
+PASS  lobby: every team has exactly root, third and fifth
+PASS  server health says server clock
+PASS  load: all 25 clients receive one load for Floor 1 Novice with the same seed
+PASS  boss: one shared boss, 800 HP at load, announced to all 25 clients  hp 800 / 800
+PASS  start: every one of the 25 clients gets exactly one start, with the same shared time
+PASS  drop: Team 4's fifth disconnected mid-run and the run kept going
+
+      team    spread  made half miss unreported  Harmony  crit   matches the sim's own expectation
+      Team 1  ±4       16    0    0          0       16    16   yes
+      Team 2  ±8       16    0    0          0       16    16   yes
+      Team 3  ±14      16    0    0          0       16    16   yes
+      Team 4  ±20       2   14    0          0        2     2   yes
+      Team 5  ±30      15    1    0          0        8    15   yes
+      Team 6  ±45      13    2    0          1        5    13   yes
+      Team 7  ±70      11    5    0          0        1    11   yes
+      Team 8  ±120      8    7    1          0        1     1   yes
+      (miss = the server saw only a wrong note; unreported = nobody sent anything, so the server never heard of the chord; both are misses)
+
+PASS  chords resolve per party: no laptop ever receives another team's chord, and every chord names a real team  367 chord messages to laptops, 127 to the projector
+PASS  chords: every team's made / half / miss / Harmony / crit / damage, chord by chord, equals the sim's own expectation
+PASS  chords: Team 1 (tight) all made with Harmony; Team 8 (loose) fewer Harmony, with a wrong note counted as a miss  Team 1 16/16 Harmony, Team 8 1/16
+PASS  drop: after the fifth left, Team 4's chords are half (the missing part counts as a miss), never made, never Harmony  Team 4 from chord 3 on: 13 chords, 0 made, 13 half
+PASS  drop: the other seven teams lost nothing (each resolved every chord they played)
+PASS  boss: a single health bar, HP only goes down, and all 24 live clients end on the same HP and dead state  70 updates, final 0/800/true
+PASS  boss: final HP equals 800 minus the damage the sim computed itself  server 0, sim 0.00 (total damage offered 1495.0), dead true, last hit by Team 5
+PASS  boss: it did not freeze when Team 4's fifth dropped (still alive at the drop, and HP kept falling after it)  HP at the drop 490.63, then 45 more updates (39 from other teams) down to 0; defeated 2504 ms after the drop
+PASS  late join: a returning fifth and a ninth team joined mid-run and appear in the lobby (3 members in Team 4, 9 teams)  9 teams
+PASS  late join: run 1's results were not disturbed (identical to the sim's expectation above) and the late laptops got no start for it
+PASS  board: 8 team rows in /api/leaderboard, Team 1 ... Team 8, and never a Solo row  Team 7:95 Team 1:100 Team 5:98 Team 6:89 Team 3:99 Team 8:75 Team 2:100 Team 4:99
+PASS  board: team-only: rows carry exactly the team-row fields, no name, email or student, and 3 bad posts were refused  3 refused
+PASS  board: each team's row is the best of its laptops (three laptops post, last-writer-wins would lose it)  1:100 2:100 3:99 4:99 5:98 6:89 7:95 8:75
+PASS  board: ranked 8 teams, and every client was sent the same board
+      ranking: 1. Team 1 85.4   1. Team 2 85.4   3. Team 3 84.9   4. Team 5 70.4   5. Team 4 60.7   6. Team 6 60.1   7. Team 7 56.5   8. Team 8 45.4
+      (podium bridge not run: set PODIUM_URL to a throwaway podium to check it)
+PASS  end: the teacher's end reaches all clients with the final boss HP and dead state  HP 0 / 800, defeated true
+PASS  next run: the late laptops get the load, and the boss is sized for nine teams (900 HP)  boss 900 / 900
+PASS  next run: the late laptops receive this run's start, with the same shared time as everyone
+PASS  next run: all nine teams made every chord, Team 4 with its returned fifth (Harmony), Team 9 alone with its single part  Team 4: 6/6 made with Harmony; Team 9: 6/6 made
+PASS  next run: one boss, 900 HP at start, announced to all 26 live clients  final 0 / 900
+PASS  privacy: no per-part timing, name or email in anything any of the 27 clients received
+
+28 of 28 class-sim checks passed (seed 2)
+[exit 0]
+
+$ SEED=3 PODIUM_URL=http://127.0.0.1:8793 node tools/class-sim.mjs      # a throwaway podium started from its leaderboard worktree
+class-sim  seed 3  server http://127.0.0.1:46535 (own process, own LOGS_DIR)  Floor 1 Novice, 16 judged chords, window 150 ms
+PASS  25 WebSocket clients connected: 1 viewer + 8 teams x 3 laptops  25 open
+      clocks: best rtt 0-0 ms, jitter up to 2.8 ms, offsets 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 (localhost: a server clock, not Wi-Fi)
+PASS  lobby: 8 distinct party labels, Team 1 ... Team 8  Team 1, Team 2, Team 3, Team 4, Team 5, Team 6, Team 7, Team 8
+PASS  lobby: every team has exactly root, third and fifth
+PASS  server health says server clock
+PASS  load: all 25 clients receive one load for Floor 1 Novice with the same seed
+PASS  boss: one shared boss, 800 HP at load, announced to all 25 clients  hp 800 / 800
+PASS  start: every one of the 25 clients gets exactly one start, with the same shared time
+PASS  drop: Team 4's fifth disconnected mid-run and the run kept going
+
+      team    spread  made half miss unreported  Harmony  crit   matches the sim's own expectation
+      Team 1  ±4       16    0    0          0       16    16   yes
+      Team 2  ±8       16    0    0          0       16    16   yes
+      Team 3  ±14      16    0    0          0       16    16   yes
+      Team 4  ±20       3   13    0          0        2     3   yes
+      Team 5  ±30      14    2    0          0        6    14   yes
+      Team 6  ±45      13    2    0          1        4    13   yes
+      Team 7  ±70      13    3    0          0        3    13   yes
+      Team 8  ±120      9    6    1          0        0     0   yes
+      (miss = the server saw only a wrong note; unreported = nobody sent anything, so the server never heard of the chord; both are misses)
+
+PASS  chords resolve per party: no laptop ever receives another team's chord, and every chord names a real team  368 chord messages to laptops, 127 to the projector
+PASS  chords: every team's made / half / miss / Harmony / crit / damage, chord by chord, equals the sim's own expectation
+PASS  chords: Team 1 (tight) all made with Harmony; Team 8 (loose) fewer Harmony, with a wrong note counted as a miss  Team 1 16/16 Harmony, Team 8 0/16
+PASS  drop: after the fifth left, Team 4's chords are half (the missing part counts as a miss), never made, never Harmony  Team 4 from chord 3 on: 13 chords, 0 made, 13 half
+PASS  drop: the other seven teams lost nothing (each resolved every chord they played)
+PASS  boss: a single health bar, HP only goes down, and all 24 live clients end on the same HP and dead state  68 updates, final 0/800/true
+PASS  boss: final HP equals 800 minus the damage the sim computed itself  server 0, sim 0.00 (total damage offered 1507.5), dead true, last hit by Team 2
+PASS  boss: it did not freeze when Team 4's fifth dropped (still alive at the drop, and HP kept falling after it)  HP at the drop 487.98, then 42 more updates (37 from other teams) down to 0; defeated 2480 ms after the drop
+PASS  late join: a returning fifth and a ninth team joined mid-run and appear in the lobby (3 members in Team 4, 9 teams)  9 teams
+PASS  late join: run 1's results were not disturbed (identical to the sim's expectation above) and the late laptops got no start for it
+PASS  board: 8 team rows in /api/leaderboard, Team 1 ... Team 8, and never a Solo row  Team 7:95 Team 8:75 Team 5:97 Team 3:99 Team 6:92 Team 2:100 Team 1:100 Team 4:98
+PASS  board: team-only: rows carry exactly the team-row fields, no name, email or student, and 3 bad posts were refused  3 refused
+PASS  board: each team's row is the best of its laptops (three laptops post, last-writer-wins would lose it)  1:100 2:100 3:99 4:98 5:97 6:92 7:95 8:75
+PASS  board: ranked 8 teams, and every client was sent the same board
+      ranking: 1. Team 1 85.4   1. Team 2 85.4   3. Team 3 84.9   4. Team 5 66.5   5. Team 4 60.1   6. Team 7 60.1   7. Team 6 60.1   8. Team 8 43.8
+PASS  podium bridge: podium's own /api/leaderboard has the same 8 teams, no Solo, no name, email or student  Team 1:1 Team 2:1 Team 3:0.99 Team 4:0.98 Team 5:0.97 Team 7:0.95 Team 6:0.92 Team 8:0.75
+PASS  end: the teacher's end reaches all clients with the final boss HP and dead state  HP 0 / 800, defeated true
+PASS  next run: the late laptops get the load, and the boss is sized for nine teams (900 HP)  boss 900 / 900
+PASS  next run: the late laptops receive this run's start, with the same shared time as everyone
+PASS  next run: all nine teams made every chord, Team 4 with its returned fifth (Harmony), Team 9 alone with its single part  Team 4: 6/6 made with Harmony; Team 9: 6/6 made
+PASS  next run: one boss, 900 HP at start, announced to all 26 live clients  final 0 / 900
+PASS  privacy: no per-part timing, name or email in anything any of the 27 clients received
+
+29 of 29 class-sim checks passed (seed 3)
+[exit 0]
