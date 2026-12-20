@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>tactus clicks — computers click together</title>
+<style>
+  :root { color-scheme: dark; --bg:#080713; --ink:#f4efff; --dim:#a9a3c4; --line:#32304a; --card:#14122a; --accent:#f0cc38; --go:#69d47c; --count:#f0a038; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; min-height:100%; background:var(--bg); color:var(--ink);
+    font:18px/1.35 system-ui, -apple-system, sans-serif; -webkit-text-size-adjust:100%; }
+  body { padding:16px; padding-bottom:max(16px, env(safe-area-inset-bottom)); max-width:820px; margin:0 auto; display:grid; gap:12px; }
+  h1 { font-size:13px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); font-weight:500; margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1 1 120px; min-width:0; }
+  label { display:grid; gap:4px; font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
+  input, select { background:#0b0b18; color:var(--ink); border:1px solid var(--line); border-radius:10px;
+    padding:10px; font:inherit; font-size:16px; min-width:0; width:100%; }
+  button { appearance:none; width:100%; min-height:62px; border:1px solid #5a5878; border-radius:14px;
+    background:#1c1936; color:var(--ink); font:700 19px system-ui, -apple-system, sans-serif; cursor:pointer;
+    touch-action:manipulation; }
+  button.primary { background:var(--accent); color:#17130a; border-color:var(--accent); }
+  button:disabled { opacity:.4; cursor:default; }
+  .status { font-size:14px; color:var(--dim); min-height:1.4em; }
+  .status b { color:var(--ink); font-weight:600; }
+  #stage { position:relative; display:grid; place-items:center; gap:10px; min-height:46vh; padding:16px 8px;
+    border-radius:18px; border:1px solid var(--line); background:radial-gradient(circle at 50% 50%, #191632 0%, var(--card) 62%, #0c0b18 100%);
+    overflow:hidden; user-select:none; }
+  #pulse { width:clamp(130px, 42vw, 230px); aspect-ratio:1; border-radius:50%;
+    display:grid; place-items:center; text-align:center;
+    background:radial-gradient(circle at 50% 42%, #3a3660 0%, #1b1833 70%);
+    border:3px solid #4a4770; transform:scale(1); will-change:transform;
+    box-shadow:0 0 0 rgba(105,212,124,0); }
+  #pulse.count-in { border-color:var(--count); }
+  #pulse.beat-on { border-color:var(--go); }
+  #big { font-size:clamp(34px, 12vw, 62px); font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+  #sub { font-size:14px; color:var(--dim); letter-spacing:.06em; text-transform:uppercase; }
+  #dots { display:flex; gap:12px; justify-content:center; }
+  #dots span { width:14px; height:14px; border-radius:50%; background:#2c2948; border:1px solid #444168; }
+  #dots span.on { background:var(--go); border-color:var(--go); box-shadow:0 0 12px rgba(105,212,124,.7); }
+  #dots span.accent.on { background:var(--accent); border-color:var(--accent); box-shadow:0 0 12px rgba(240,204,56,.7); }
+  #idline { font-size:14px; color:var(--dim); text-align:center; }
+  #idline b { color:var(--ink); }
+  .hint { font-size:13px; color:#8f8aa8; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width: 430px) { .grid2 { grid-template-columns:1fr 1fr; } body { padding:12px; gap:10px; } }
+</style>
+</head>
+<body>
+
+<h1>tactus · audible click test</h1>
+
+<div class="card">
+  <div class="grid2">
+    <label>device (owner)
+      <input id="dev" autocomplete="off" placeholder="iPad / laptop">
+    </label>
+    <label>tone
+      <select id="tone">
+        <option value="click">click</option>
+        <option value="high">high</option>
+        <option value="low">low</option>
+        <option value="wood">wood</option>
+      </select>
+    </label>
+  </div>
+  <div class="grid2" style="margin-top:10px">
+    <label>bpm
+      <select id="bpm">
+        <option value="80">80</option>
+        <option value="90" selected>90</option>
+        <option value="100">100</option>
+      </select>
+    </label>
+    <label>run
+      <input id="runinfo" value="8 bars · 4-beat count-in" disabled readonly>
+    </label>
+  </div>
+  <p class="status" id="st" style="margin:10px 0 0">connecting to the class clock…</p>
+  <p class="status" id="clock" style="margin:4px 0 0"></p>
+</div>
+
+<div id="stage">
+  <div id="pulse">
+    <div>
+      <div id="big">—</div>
+      <div id="sub">ready</div>
+    </div>
+  </div>
+  <div id="dots"><span class="accent"></span><span></span><span></span><span></span></div>
+  <div id="idline">owner <b id="iddev">—</b> · tone <b id="idtone">—</b></div>
+</div>
+
+<div class="card">
+  <button id="enable" class="primary">Tap to enable sound &amp; join</button>
+  <div class="row" style="margin-top:10px">
+    <button id="start" disabled>Start clicks (all devices)</button>
+    <button id="stop" disabled>Stop</button>
+  </div>
+  <p class="hint" style="margin:10px 0 0">
+    1. Open this page on every device (2–4 iPads/laptops on the same Wi-Fi).
+    2. Tap <b>enable sound</b> on each device first (iPad needs the tap).
+    3. Set the same bpm on all, then press <b>Start clicks</b> on any one device.
+    Every device schedules the same 4-beat count-in and beat grid from the server clock.
+    Audio output latency is not measured — this test is for hearing the room, not a timing log.
+  </p>
+</div>
+
+<script type="module" src="clicks.js"></script>
+</body>
+</html>

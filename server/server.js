@@ -24,6 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = path.join(ROOT, 'public');
 const LOGS = process.env.LOGS_DIR ? path.resolve(process.env.LOGS_DIR) : path.join(ROOT, 'logs');   // LOGS_DIR: tests keep their own board, never the teacher's
 const PORT = process.env.PORT === undefined ? 8080 : +process.env.PORT;
+const HOST = process.env.HOST || undefined;   // HOST=127.0.0.1 keeps this behind Tailscale Serve (which needs the tailnet IP free)
 const HARMONY_MS = 30;          // max spread of part errors for a Harmony chord
 const RESOLVE_MS = +process.env.RESOLVE_MS || 400; // wait after a chord's first report for the other parts
 
@@ -60,6 +61,7 @@ const server = http.createServer((req, res) => {
   let url; try { url = decodeURIComponent(req.url.split('?')[0]); } catch (e) { res.writeHead(400).end(); return; }
   if (url === '/api/health') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ chordcrew: true, clock: 'server' })); return; }
   if (url === '/api/leaderboard') { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }).end(JSON.stringify(boardDoc())); return; }
+  if (url === '/clicks.html' || url === '/clicks.js') { res.writeHead(404, { 'content-type': 'text/plain' }).end('not found'); return; }   // click test is realkiller-only
   if (url === '/leaderboard') url = '/leaderboard.html';
   const file = path.join(PUB, url === '/' ? 'index.html' : url);
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403).end(); return; }
@@ -199,4 +201,5 @@ wss.on('connection', ws => {
   ws.on('close', () => { clients.delete(ws); lobby(); });
 });
 
-server.listen(PORT, () => console.log(`Chord Crew server on http://localhost:${server.address().port}  (WebSocket on the same port; server clock, not Ableton Link)`));
+const onListen = () => console.log(`Chord Crew server on http://${HOST || 'localhost'}:${server.address().port}  (WebSocket on the same port; server clock, not Ableton Link)`);
+if (HOST) server.listen(PORT, HOST, onListen); else server.listen(PORT, onListen);

@@ -1,0 +1,15 @@
+server http://127.0.0.1:35867/  two headless Chrome pages
+PASS  clicks: both pages load and connect to the server clock
+PASS  clicks: Enable sound unlocks AudioContext on both pages  running/running
+PASS  clicks: Start is enabled after unlock
+PASS  clicks: one device Start schedules the grid on both devices
+A {"at":1797263402328,"bpm":90,"beatMs":666.6666666666666,"bars":8,"scheduled":36,"skipped":0,"countIn":4,"totalBeats":32,"firstClickInMs":2500,"runLengthMs":25834,"offset":0,"sender":"Linux","scheduledAt":1797263397162}
+B {"at":1797263402328,"bpm":90,"beatMs":666.6666666666666,"bars":8,"scheduled":36,"skipped":0,"countIn":4,"totalBeats":32,"firstClickInMs":2500,"runLengthMs":25834,"offset":0,"sender":"another device","scheduledAt":1797263397162}
+PASS  clicks: both devices received the exact same server start time  at=1797263402328 bpm=90
+PASS  clicks: 4-beat count-in + 32 main beats = 36 clicks, none missed  36/36
+PASS  clicks: sender marks this device as owner, other device as another  Linux / another device
+PASS  clicks: run covers count-in + 8 bars  2500..25834 ms
+PASS  clicks: big visual shows count-in or beat position  3|count-in
+PASS  clicks: Stop clears the run on both devices
+PASS  clicks: no browser errors
+11/11 checks passed
